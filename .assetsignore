@@ -2,3 +2,6 @@ DEPLOY.md
 .git
 .assetsignore
 *.zip
+wrangler.jsonc
+node_modules
+.wrangler

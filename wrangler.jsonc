@@ -1,0 +1,10 @@
+{
+  // Static site served by Cloudflare Workers. Every file in this folder is
+  // published except those listed in .assetsignore.
+  "name": "rbs2-0",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "html_handling": "auto-trailing-slash"
+  }
+}
