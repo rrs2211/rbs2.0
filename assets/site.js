@@ -1,0 +1,59 @@
+/* Shared behaviour: forms via Web3Forms, WhatsApp button, Google profile link. Config lives in config.js. */
+(function () {
+  'use strict';
+  var C = window.RBS || {}, d = document;
+
+  // Forms: posted to Web3Forms with a honeypot and, if enabled, hCaptcha.
+  var forms = d.querySelectorAll('form[data-form]');
+  if (forms.length && C.web3formsKey && C.hcaptcha) {
+    var s = d.createElement('script'); s.src = 'https://web3forms.com/client/script.js'; s.async = true; s.defer = true; d.head.appendChild(s);
+  }
+  Array.prototype.forEach.call(forms, function (f) {
+    var hp = d.createElement('input');
+    hp.type = 'checkbox'; hp.name = 'botcheck'; hp.tabIndex = -1; hp.setAttribute('aria-hidden', 'true');
+    hp.style.cssText = 'position:absolute;left:-9999px';
+    f.appendChild(hp);
+    if (C.web3formsKey && C.hcaptcha) {
+      var cap = d.createElement('div'); cap.className = 'h-captcha full'; cap.setAttribute('data-captcha', 'true');
+      var sb = f.querySelector('button[type=submit]');
+      f.insertBefore(cap, sb && sb.parentNode !== f ? sb.parentNode : sb);
+    }
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = f.querySelector('.formmsg'), btn = f.querySelector('button[type=submit]');
+      var say = function (t) { if (msg) { msg.hidden = false; msg.textContent = t; } };
+      if (!C.web3formsKey) { say('This form is not connected yet, so nothing was sent. Please email info@rbshah.co.in.'); return; }
+      var fd = new FormData(f);
+      fd.append('access_key', C.web3formsKey);
+      fd.append('subject', (fd.get('_subject') || 'Website form') + ' – ' + d.title);
+      fd.append('from_name', 'rbshah.co.in');
+      fd.append('page', location.pathname);
+      fd.delete('_subject');
+      if (btn) btn.disabled = true;
+      say('Sending…');
+      fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.success) { f.reset(); say('Thank you. Your message has reached us and we will reply by email.'); }
+          else { say('Sorry, that did not go through' + (j && j.message ? ': ' + j.message : '') + '. Please email info@rbshah.co.in.'); }
+        })
+        .catch(function () { say('Sorry, that did not go through. Please email info@rbshah.co.in.'); })
+        .then(function () { if (btn) btn.disabled = false; if (window.hcaptcha) try { window.hcaptcha.reset(); } catch (x) {} });
+    });
+  });
+
+  // WhatsApp click-to-chat, only on pages that ask for it (never on the CA firm page).
+  if (d.body.hasAttribute('data-wa') && C.whatsapp) {
+    var a = d.createElement('a');
+    a.className = 'wa'; a.rel = 'noopener'; a.target = '_blank';
+    a.href = 'https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent(C.whatsappText || '');
+    a.setAttribute('aria-label', 'Chat on WhatsApp');
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg><span>WhatsApp</span>';
+    d.body.appendChild(a);
+  }
+
+  // Google Business Profile links appear once the profile URL is set.
+  Array.prototype.forEach.call(d.querySelectorAll('[data-gbp]'), function (el) {
+    if (C.googleProfile) { el.href = C.googleProfile; el.hidden = false; }
+  });
+})();
