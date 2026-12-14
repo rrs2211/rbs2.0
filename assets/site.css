@@ -41,3 +41,12 @@ article.post{max-width:72ch}
 article.post h2{margin:32px 0 10px}
 article.post p,article.post li{margin:0 0 12px}
 .h-captcha{margin:6px 0}
+/* RB logo: light-text version on dark theme, dark-text version on light theme. */
+.brand{align-items:center}
+.brand__mark{height:44px;width:auto;display:block}
+.brand-f__logo{height:120px;width:auto;display:block;margin-bottom:12px}
+.logo-d{display:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-d{display:block!important}:root:not([data-theme=light]) .logo-l{display:none!important}}
+:root[data-theme=dark] .logo-d{display:block!important}
+:root[data-theme=dark] .logo-l{display:none!important}
+@media (max-width:600px){.brand__mark{height:36px}.brand-f__logo{height:96px}}
