@@ -50,3 +50,6 @@ article.post p,article.post li{margin:0 0 12px}
 :root[data-theme=dark] .logo-d{display:block!important}
 :root[data-theme=dark] .logo-l{display:none!important}
 @media (max-width:600px){.brand__mark{height:36px}.brand-f__logo{height:96px}}
+/* Main menu has nine items: tighten it on narrower desktops before the mobile menu takes over at 1040px. */
+@media (min-width:1041px) and (max-width:1300px){.site .nav a{padding-inline:7px}.site .nav a.btn{margin-left:6px;padding-inline:14px}.site a.brand{gap:8px}.brand span{padding-left:8px}}
+@media (min-width:1041px) and (max-width:1140px){.site .nav a{font-size:.875rem;padding-inline:6px}.brand span{display:none}}
