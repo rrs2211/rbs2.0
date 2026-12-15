@@ -67,4 +67,14 @@
   Array.prototype.forEach.call(d.querySelectorAll('[data-gbp]'), function (el) {
     if (C.googleProfile) { el.href = C.googleProfile; el.hidden = false; }
   });
+
+  // Verticals menu in the header: opens on hover (CSS); the button also toggles it for touch and keyboard.
+  Array.prototype.forEach.call(d.querySelectorAll('.dd'), function (dd) {
+    var btn = dd.querySelector('.dd__btn');
+    if (!btn) return;
+    function set(open) { dd.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    btn.addEventListener('click', function () { set(!dd.classList.contains('is-open')); });
+    dd.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); btn.focus(); } });
+    d.addEventListener('click', function (e) { if (!dd.contains(e.target)) set(false); });
+  });
 })();
