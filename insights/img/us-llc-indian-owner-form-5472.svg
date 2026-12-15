@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Indians owning a US LLC: Form 5472, the pro forma 1120 and the $25,000 penalty">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F2A18"/><stop offset="1" stop-color="#155C1E"/></linearGradient>
+<pattern id="p" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#FFFFFF" stroke-opacity=".05"/></pattern></defs>
+<rect width="1200" height="630" fill="url(#g)"/><rect width="1200" height="630" fill="url(#p)"/>
+<circle cx="1130" cy="-20" r="230" fill="#8DB8FF" fill-opacity=".16"/><circle cx="700" cy="690" r="170" fill="none" stroke="#8DB8FF" stroke-opacity=".35" stroke-width="3" stroke-dasharray="10 12"/>
+<g transform="translate(810 160)"><rect x="0" y="0" width="300" height="300" rx="16" fill="#FFFFFF" fill-opacity=".06"/><path d="M0 40h300" fill="none" stroke="#8DB8FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 80h300" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 120h300" fill="none" stroke="#8DB8FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 160h300" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 200h300" fill="none" stroke="#8DB8FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 240h300" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 280h300" fill="none" stroke="#8DB8FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="0" y="0" width="130" height="130" rx="10" fill="#8DB8FF"/><text x="65" y="98" text-anchor="middle" font-size="90" font-weight="700" fill="#0F2A18" font-family="Arial,sans-serif">$</text></g>
+<g font-family="Calibri,Carlito,'Segoe UI',Arial,sans-serif">
+<rect x="80" y="70" width="114" height="42" rx="21" fill="#8DB8FF"/><text x="92" y="99" font-size="22" font-weight="700" letter-spacing="2" fill="#0F2A18">US TAX</text>
+<text x="76" y="250" font-size="108" font-weight="700" fill="#8DB8FF" letter-spacing="-2">$25,000</text>
+<text x="80" y="310" font-size="30" fill="#FFFFFF" fill-opacity=".85">penalty for each missed Form 5472</text>
+<path d="M80 352h90" stroke="#8DB8FF" stroke-width="4"/><path d="M80 362h90" stroke="#8DB8FF" stroke-width="4"/>
+<text x="80" y="430" font-size="38" font-weight="700" fill="#FFFFFF">Indians owning a US LLC: Form</text><text x="80" y="476" font-size="38" font-weight="700" fill="#FFFFFF">5472 and the $25,000 penalty</text>
+<text x="1120" y="590" text-anchor="end" font-size="22" fill="#FFFFFF" fill-opacity=".7">rbshah.co.in &#183; Insights</text>
+</g></svg>
