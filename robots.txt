@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /rbs/
 
-Sitemap: https://www.rbshah.co.in/sitemap.xml
+Sitemap: https://rbshah.co.in/sitemap.xml
