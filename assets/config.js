@@ -1,12 +1,12 @@
 /* Site settings. Fill these in once; every page reads them. See DEPLOY.md. */
 window.RBS = {
-  // Web3Forms access key (free at web3forms.com, tied to info@rbshah.co.in). Empty = forms show a "not connected" note.
-  web3formsKey: "",
+  // Web3Forms access key (free at web3forms.com, tied to taxation@rbshah.co.in). Empty = forms show a "not connected" note.
+  web3formsKey: "2ed0f0f2-67cf-4a52-afbe-62617b26b71f",
   // Turn on hCaptcha spam protection after enabling it for the key in the Web3Forms dashboard.
   hcaptcha: true,
   // WhatsApp number for click-to-chat, digits only with country code. Shown on group and consultancy pages only.
-  whatsapp: "919925003456",
+  whatsapp: "917383876074",
   whatsappText: "Hello, I found you on rbshah.co.in and would like to know more.",
   // Google Business Profile link for the group office, once the profile is verified.
-  googleProfile: ""
+  googleProfile: "https://share.google/dqxOdoSF3dDZ3Ewhe"
 };
