@@ -22,7 +22,7 @@
       e.preventDefault();
       var msg = f.querySelector('.formmsg'), btn = f.querySelector('button[type=submit]');
       var say = function (t) { if (msg) { msg.hidden = false; msg.textContent = t; } };
-      if (!C.web3formsKey) { say('This form is not connected yet, so nothing was sent. Please email info@rbshah.co.in.'); return; }
+      if (!C.web3formsKey) { say('This form is not connected yet, so nothing was sent. Please email taxation@rbshah.co.in.'); return; }
       var fd = new FormData(f);
       fd.append('access_key', C.web3formsKey);
       fd.append('subject', (fd.get('_subject') || 'Website form') + ' – ' + d.title);
@@ -35,9 +35,9 @@
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (j && j.success) { f.reset(); say('Thank you. Your message has reached us and we will reply by email.'); }
-          else { say('Sorry, that did not go through' + (j && j.message ? ': ' + j.message : '') + '. Please email info@rbshah.co.in.'); }
+          else { say('Sorry, that did not go through' + (j && j.message ? ': ' + j.message : '') + '. Please email taxation@rbshah.co.in.'); }
         })
-        .catch(function () { say('Sorry, that did not go through. Please email info@rbshah.co.in.'); })
+        .catch(function () { say('Sorry, that did not go through. Please email taxation@rbshah.co.in.'); })
         .then(function () { if (btn) btn.disabled = false; if (window.hcaptcha) try { window.hcaptcha.reset(); } catch (x) {} });
     });
   });
