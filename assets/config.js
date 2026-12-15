@@ -1,7 +1,7 @@
 /* Site settings. Fill these in once; every page reads them. See DEPLOY.md. */
 window.RBS = {
   // Web3Forms access key (free at web3forms.com, tied to taxation@rbshah.co.in). Empty = forms show a "not connected" note.
-  web3formsKey: "",
+  web3formsKey: "2ed0f0f2-67cf-4a52-afbe-62617b26b71f",
   // Turn on hCaptcha spam protection after enabling it for the key in the Web3Forms dashboard.
   hcaptcha: true,
   // WhatsApp number for click-to-chat, digits only with country code. Shown on group and consultancy pages only.
