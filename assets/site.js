@@ -29,15 +29,26 @@
       fd.append('from_name', 'rbshah.co.in');
       fd.append('page', location.pathname);
       fd.delete('_subject');
+      // A CV file is uploaded to our own storage first; the email then carries a private link to it.
+      var cvIn = f.querySelector('input[type=file][name=cv]'), cv = cvIn && cvIn.files[0];
+      fd.delete('cv');
+      if (cv && cv.size > 5 * 1024 * 1024) { say('Please attach a CV under 5 MB.'); return; }
       if (btn) btn.disabled = true;
-      say('Sending…');
-      fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd })
+      say(cv ? 'Uploading your CV…' : 'Sending…');
+      var up = cv ? (function () {
+        var cf = new FormData(); cf.append('cv', cv);
+        return fetch('/api/cv', { method: 'POST', body: cf }).then(function (r) { return r.json(); }).then(function (j) {
+          if (!j || !j.success) throw new Error((j && j.message) || 'upload failed');
+          fd.append('cv_file', j.name); fd.append('cv_download', j.link); say('Sending…');
+        });
+      })() : Promise.resolve();
+      up.then(function () { return fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd }); })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (j && j.success) { f.reset(); say('Thank you. Your message has reached us and we will reply by email.'); }
           else { say('Sorry, that did not go through' + (j && j.message ? ': ' + j.message : '') + '. Please email taxation@rbshah.co.in.'); }
         })
-        .catch(function () { say('Sorry, that did not go through. Please email taxation@rbshah.co.in.'); })
+        .catch(function (err) { say('Sorry, that did not go through' + (err && err.message && cv ? ': ' + err.message : '') + '. Please email taxation@rbshah.co.in.'); })
         .then(function () { if (btn) btn.disabled = false; if (window.hcaptcha) try { window.hcaptcha.reset(); } catch (x) {} });
     });
   });
