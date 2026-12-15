@@ -59,3 +59,9 @@
 .blog-hero h1{font-size:clamp(2rem,3.6vw,3.1rem)}
 .blog-hero .feat{margin:0;box-shadow:0 18px 40px rgba(15,42,24,.18)}
 @media (max-width:900px){.blog-hero .wrap{grid-template-columns:minmax(0,1fr)}.blog-hero .feat{max-width:560px}}
+.helpbox{margin:48px 0 8px;padding:28px 28px 22px;background:var(--tint);border-left:6px solid var(--green-ink)}
+.helpbox h2{margin-top:0}
+.helpbox ul{margin:0 0 8px}
+.helpbtns{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.helpbtns .btn{margin:0}
+.helpbtns .tlink{font-weight:700}
