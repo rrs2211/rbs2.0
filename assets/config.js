@@ -8,5 +8,8 @@ window.RBS = {
   whatsapp: "917383876074",
   whatsappText: "Hello, I found you on rbshah.co.in and would like to know more.",
   // Google Business Profile link for the group office, once the profile is verified.
+  // Online booking page (Cal.com or Calendly), for example "https://cal.com/rbshah/us-tax-call".
+  // Empty = the "Book a call" sections show a request-a-call form instead.
+  bookingUrl: "",
   googleProfile: "https://share.google/dqxOdoSF3dDZ3Ewhe"
 };
