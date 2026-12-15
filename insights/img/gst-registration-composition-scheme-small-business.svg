@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="GST registration and the composition scheme: a guide for small businesses">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F2A18"/><stop offset="1" stop-color="#155C1E"/></linearGradient>
+<pattern id="p" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#FFFFFF" stroke-opacity=".05"/></pattern></defs>
+<rect width="1200" height="630" fill="url(#g)"/><rect width="1200" height="630" fill="url(#p)"/>
+<circle cx="1130" cy="-20" r="230" fill="#F6C343" fill-opacity=".16"/><circle cx="700" cy="690" r="170" fill="none" stroke="#F6C343" stroke-opacity=".35" stroke-width="3" stroke-dasharray="10 12"/>
+<g transform="translate(850 130)"><path d="M0 0h220v330l-28 -18-28 18-28 -18-28 18-28 -18-28 18-28 -18-24 18z" fill="#FFFFFF" fill-opacity=".08" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 60h148M36 100h100M36 140h148M36 180h80" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="36" y="220" width="148" height="56" rx="8" fill="#F6C343"/><text x="110" y="259" text-anchor="middle" font-size="30" font-weight="700" fill="#0F2A18" font-family="Arial,sans-serif">GST</text></g>
+<g font-family="Calibri,Carlito,'Segoe UI',Arial,sans-serif">
+<rect x="80" y="70" width="69" height="42" rx="21" fill="#F6C343"/><text x="92" y="99" font-size="22" font-weight="700" letter-spacing="2" fill="#0F2A18">GST</text>
+<text x="76" y="250" font-size="84" font-weight="700" fill="#F6C343" letter-spacing="-2">₹40 lakh</text>
+<text x="80" y="310" font-size="30" fill="#FFFFFF" fill-opacity=".85">registration threshold for goods in</text><text x="80" y="346" font-size="30" fill="#FFFFFF" fill-opacity=".85">Gujarat</text>
+<path d="M80 388h90" stroke="#F6C343" stroke-width="4"/><path d="M80 398h90" stroke="#F6C343" stroke-width="4"/>
+<text x="80" y="466" font-size="38" font-weight="700" fill="#FFFFFF">GST registration and the</text><text x="80" y="512" font-size="38" font-weight="700" fill="#FFFFFF">composition scheme</text>
+<text x="1120" y="590" text-anchor="end" font-size="22" fill="#FFFFFF" fill-opacity=".7">rbshah.co.in &#183; Insights</text>
+</g></svg>

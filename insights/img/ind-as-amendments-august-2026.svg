@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="The August 2026 Ind AS amendments: what applies from 1 April 2026">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F2A18"/><stop offset="1" stop-color="#155C1E"/></linearGradient>
+<pattern id="p" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#FFFFFF" stroke-opacity=".05"/></pattern></defs>
+<rect width="1200" height="630" fill="url(#g)"/><rect width="1200" height="630" fill="url(#p)"/>
+<circle cx="1130" cy="-20" r="230" fill="#C9B0FF" fill-opacity=".16"/><circle cx="700" cy="690" r="170" fill="none" stroke="#C9B0FF" stroke-opacity=".35" stroke-width="3" stroke-dasharray="10 12"/>
+<g transform="translate(960 160)"><path d="M0 0v290M-90 290h180M-160 60h320" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle r="16" fill="#C9B0FF"/><path d="M-160 60l-60 120h120zM160 60l-60 120h120z" fill="none" stroke="#C9B0FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-225 180a60 30 0 0 0 130 0M95 180a60 30 0 0 0 130 0" fill="#C9B0FF" fill-opacity=".9"/></g>
+<g font-family="Calibri,Carlito,'Segoe UI',Arial,sans-serif">
+<rect x="80" y="70" width="114" height="42" rx="21" fill="#C9B0FF"/><text x="92" y="99" font-size="22" font-weight="700" letter-spacing="2" fill="#0F2A18">IND AS</text>
+<text x="76" y="240" font-size="64" font-weight="700" fill="#C9B0FF" letter-spacing="-2">G.S.R. 725(E)</text>
+<text x="80" y="290" font-size="30" fill="#FFFFFF" fill-opacity=".85">notified 12 August 2026, effective from</text><text x="80" y="326" font-size="30" fill="#FFFFFF" fill-opacity=".85">1 April 2026</text>
+<path d="M80 388h90" stroke="#C9B0FF" stroke-width="4"/><path d="M80 398h90" stroke="#C9B0FF" stroke-width="4"/>
+<text x="80" y="466" font-size="38" font-weight="700" fill="#FFFFFF">The August 2026 Ind AS</text><text x="80" y="512" font-size="38" font-weight="700" fill="#FFFFFF">amendments</text>
+<text x="1120" y="590" text-anchor="end" font-size="22" fill="#FFFFFF" fill-opacity=".7">rbshah.co.in &#183; Insights</text>
+</g></svg>
