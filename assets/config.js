@@ -5,7 +5,7 @@ window.RBS = {
   // Turn on hCaptcha spam protection after enabling it for the key in the Web3Forms dashboard.
   hcaptcha: true,
   // WhatsApp number for click-to-chat, digits only with country code. Shown on group and consultancy pages only.
-  whatsapp: "919925003456",
+  whatsapp: "917383876074",
   whatsappText: "Hello, I found you on rbshah.co.in and would like to know more.",
   // Google Business Profile link for the group office, once the profile is verified.
   googleProfile: ""
