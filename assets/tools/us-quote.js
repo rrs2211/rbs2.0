@@ -1,5 +1,6 @@
 /* US tax quote estimator (us-tax-quote.html).
-   PRICES are indicative fee ranges in US dollars: [low, high]. Edit them here; the page and
+   PRICES are indicative fee ranges in US dollars: [low, high]. These are the defaults; change them
+   in the admin panel at /admin (Prices tab), which overrides them without a code change; the page and
    the enquiry email both read from this table. The final quote is always fixed after review. */
 (function () {
   'use strict';
@@ -31,6 +32,14 @@
     // Catch-up
     stream:   { label: 'Streamlined procedure certification and statement', p: [150, 250] }
   };
+
+  // The admin panel (/admin) can override any range; the site injects those as window.RBS_PRICES.usQuote.
+  window.RBS_US_PRICE_DEFAULTS = JSON.parse(JSON.stringify(PRICES));
+  var over = (window.RBS_PRICES && window.RBS_PRICES.usQuote) || {};
+  Object.keys(over).forEach(function (k) {
+    var v = over[k];
+    if (PRICES[k] && v && v.length === 2 && isFinite(v[0]) && isFinite(v[1])) PRICES[k].p = [Number(v[0]), Number(v[1])];
+  });
 
   var d = document, root = d.getElementById('qe');
   if (!root) return;
