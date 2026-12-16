@@ -45,6 +45,42 @@
     { id: 'property', t: 'it', q: 'How is a property sale taxed?', k: 'property sale sell house land flat building indexation tds 194ia real estate',
       a: 'Property held for more than 24 months gives a long-term gain, taxed at 12.5% without indexation. For land or buildings bought before 23 July 2024, resident individuals can pick 20% with indexation if that is lower. The buyer deducts 1% TDS above ₹50 lakh, and much more when the seller is an NRI. You can save tax by reinvesting in a house or specified bonds.',
       more: ['Selling property: tax and TDS', '/insights/selling-property-tds-indexation-nri-sellers'], p: 'tax' },
+    { id: 'hra', t: 'it', q: 'How is HRA exemption worked out?', k: 'hra house rent allowance exemption rent receipts metro landlord pan',
+      a: 'Under the old regime, the exempt HRA is the lowest of: HRA actually received, rent paid minus 10% of salary, and 50% of salary in the eight big cities (Mumbai, Delhi, Kolkata, Chennai, Bengaluru, Hyderabad, Pune, Ahmedabad) or 40% elsewhere. Give your landlord\'s PAN if rent is above ₹1 lakh a year. The new regime gives no HRA exemption.',
+      more: ['HRA: 50% in eight cities', '/insights/hra-50-percent-eight-cities'], p: 'tax' },
+    { id: 'deductions', t: 'it', q: 'Which deductions can I claim?', k: 'deduction deductions 80c 80d 80ccd nps lic ppf elss mediclaim health insurance save tax investment',
+      a: 'In the old regime the main ones are: up to <b>₹1.5 lakh</b> for PPF, ELSS, life insurance, EPF, tuition fees and home-loan principal (80C), health insurance up to ₹25,000 (₹50,000 for seniors), an extra ₹50,000 for your own NPS contribution, and home-loan interest. The new regime allows only a few, such as the standard deduction and your employer\'s NPS contribution. Section numbers changed under the new Act, but the limits stayed.',
+      more: ['New vs old regime', '/insights/new-vs-old-tax-regime-fy-2026-27'], p: 'tax' },
+    { id: 'homeloan', t: 'it', q: 'What tax benefit do I get on a home loan?', k: 'home loan housing loan interest principal 24b emi house benefit',
+      a: 'In the old regime, interest on a loan for a house you live in is deductible up to <b>₹2 lakh</b> a year, and the principal counts in the ₹1.5 lakh 80C limit. For a let-out house, all the interest is deductible against the rent, with any loss set off up to ₹2 lakh. The new regime gives no deduction for a self-occupied house.',
+      p: 'tax' },
+    { id: 'renttds', t: 'it', q: 'Do I have to deduct TDS on the rent I pay?', k: 'tds rent landlord 194ib tenant deduct 50000 month',
+      a: 'An individual tenant paying more than <b>₹50,000 a month</b> in rent deducts 2% TDS, even without a TAN, and files it with Form 26QC. If the landlord is an NRI, TDS applies on any amount and at a much higher rate, and you need a TAN.',
+      p: 'tax' },
+    { id: 'gifts', t: 'it', q: 'Is a gift taxable?', k: 'gift gifts taxable relative parents wedding marriage cash received',
+      a: 'Gifts from relatives (parents, spouse, siblings, children and other close family) are tax-free, whatever the amount, and so are gifts received on your wedding. Gifts from others are taxed in your hands if they add up to more than <b>₹50,000</b> in a year. Income earned later on a gift to your spouse may be added back to your income.',
+      p: 'tax' },
+    { id: 'presumptive', t: 'it', q: 'Can I pay tax on presumptive income?', k: 'presumptive 44ad 44ada small business professional profit 8 percent 6 percent 50 percent books accounts',
+      a: 'Small businesses with turnover up to <b>₹2 crore</b> (₹3 crore if cash receipts are 5% or less) can declare 8% of turnover as profit, or 6% of digital receipts, without keeping full books. Professionals with receipts up to ₹50 lakh (₹75 lakh with 5% or less in cash) can declare 50%. Once you leave the scheme, you can\'t come back for five years.',
+      p: 'tax' },
+    { id: 'taxaudit', t: 'it', q: 'Do I need a tax audit?', k: 'tax audit 44ab turnover limit 1 crore 10 crore audit required',
+      a: 'A business needs a tax audit if turnover is above <b>₹1 crore</b>, or above ₹10 crore when cash receipts and payments are each 5% or less. For professionals the limit is ₹50 lakh of receipts (₹75 lakh with little cash). Declaring less than the presumptive profit can also bring in an audit.',
+      p: 'tax' },
+    { id: 'tdsreturn', t: 'it', q: 'When is TDS paid and filed?', k: 'tds deposit payment return 24q 26q due date quarterly challan 7th',
+      a: 'TDS deducted in a month is paid by the <b>7th</b> of the next month (30 April for March). Quarterly TDS returns are due by 31 July, 31 October, 31 January and 31 May. Late filing costs ₹200 a day, and late payment carries interest.',
+      more: ['Compliance calendar', '/compliance-calendar'], p: 'tax' },
+    { id: 'ais', t: 'it', q: 'My AIS shows income I didn\'t earn', k: 'ais tis 26as mismatch wrong income feedback annual information statement',
+      a: 'Check it before you file. If an entry is wrong, duplicated or belongs to someone else, give feedback on the AIS itself on the e-filing portal; the department then checks it with the reporting bank or company. File your return on your correct figures and keep the proof, because a mismatch can lead to a notice.',
+      p: 'tax' },
+    { id: 'panaadhaar', t: 'it', q: 'What if my PAN is not linked to Aadhaar?', k: 'pan aadhaar link linking inoperative 1000 fee',
+      a: 'An unlinked PAN becomes inoperative: refunds are held back and TDS and TCS are deducted at higher rates. You can still link it on the e-filing portal after paying a ₹1,000 fee; the PAN becomes operative again within about 30 days.',
+      p: 'tax' },
+    { id: 'seniors', t: 'it', q: 'What is different for senior citizens?', k: 'senior citizen 60 75 80 pension elderly retired parents',
+      a: 'Seniors (60+) with no business income don\'t pay advance tax. In the old regime they get a higher basic exemption (₹3 lakh, or ₹5 lakh at 80+), ₹50,000 for health insurance and up to ₹50,000 deduction on interest. People aged 75+ with only pension and interest from the same bank can let the bank deduct the tax and need not file a return.',
+      p: 'tax' },
+    { id: 'appeal', t: 'it', q: 'How do I appeal against a tax order?', k: 'appeal cit appeals tribunal itat order disagree assessment 30 days',
+      a: 'The first appeal against an income-tax order goes to the Commissioner (Appeals), within <b>30 days</b> of receiving it, and then to the Tribunal. For GST, the first appeal is due within three months. A delay can sometimes be condoned, but don\'t count on it. Pay or seek a stay of the disputed demand as the rules require.',
+      more: ['Tax notices and litigation', '/legal'], p: 'legal' },
     { id: 'crypto', t: 'it', q: 'How is crypto taxed?', k: 'crypto bitcoin vda virtual digital asset nft coin token',
       a: 'Gains on crypto and other virtual digital assets are taxed at a flat <b>30%</b> (plus cess), with no deduction except the cost of buying. Losses can\'t be set off against other income or carried forward, and 1% TDS applies on sales above the threshold.',
       p: 'tax' },
@@ -68,6 +104,12 @@
     { id: 'gst-due', t: 'gst', q: 'When are GST returns due?', k: 'gstr 1 3b due date gst return monthly quarterly qrmp 11 20',
       a: 'For monthly filers, GSTR-1 is due on the 11th and GSTR-3B on the 20th of the next month. Small businesses on the quarterly (QRMP) scheme file GSTR-3B on the 22nd or 24th after the quarter and pay tax monthly. The annual return is due by 31 December.',
       more: ['Compliance calendar', '/compliance-calendar'], p: 'tax' },
+    { id: 'einvoice', t: 'gst', q: 'Do I need e-invoices and e-way bills?', k: 'e invoice einvoice irn e way bill eway transport 5 crore 50000',
+      a: 'E-invoicing (getting an IRN for each B2B invoice) is compulsory once your turnover in any year since 2017-18 has crossed <b>₹5 crore</b>. An e-way bill is needed to move goods worth more than ₹50,000 in a consignment, with a few exceptions.',
+      p: 'tax' },
+    { id: 'export', t: 'gst', q: 'How does GST work for exports?', k: 'export exporter lut igst refund zero rated foreign client services export',
+      a: 'Exports are zero-rated. File a Letter of Undertaking (LUT) each year and export without paying IGST, then claim a refund of the unused input tax credit. Or pay IGST and claim that back. For export of services, the money must come in foreign exchange (or rupees where the RBI allows).',
+      p: 'tax' },
     { id: 'gst-notice', t: 'gst', q: 'I received a GST notice', k: 'gst notice show cause scn drc demand audit cancellation suspended',
       a: 'Read the reply deadline first: GST notices often give 7 to 30 days. Mismatch notices (GSTR-1 vs 3B, or 3B vs 2B) are usually settled with a reconciliation. Show cause notices and demand orders need a documented reply and may lead to an appeal. Our litigation team handles both.',
       more: ['Tax notices and litigation', '/legal'], p: 'legal' },
@@ -86,6 +128,15 @@
       a: 'From 1 April 2026, TCS on money sent abroad for education or medical treatment is 2% above ₹10 lakh a year, and overseas tour packages carry a flat 2%. Other LRS remittances (investments, gifts, family maintenance) still attract 20% above ₹10 lakh. TCS isn\'t a cost: you claim it back in your return or adjust it against TDS on salary.',
       more: ['TCS on foreign remittances', '/insights/tcs-2-percent-foreign-remittance-education-travel'], p: 'tax' },
 
+    { id: 'nre-nro', t: 'nri', q: 'NRE or NRO account: what is the difference?', k: 'nre nro account difference repatriate repatriation 15ca 15cb send money abroad 1 million',
+      a: 'An <b>NRE</b> account holds money earned abroad: interest is tax-free in India and the money can be taken back freely. An <b>NRO</b> account holds Indian income such as rent and dividends: interest is taxable with TDS, and you can send up to USD 1 million a year abroad from it with Forms 15CA and 15CB.',
+      more: ['NRI tax in India, 2026', '/insights/nri-tax-india-2026-residency-filing'], p: 'tax' },
+    { id: 'nri-property', t: 'nri', q: 'I am an NRI selling property in India', k: 'nri sell property lower tds certificate form 13 buyer deduct repatriate sale',
+      a: 'The buyer must deduct TDS on the gain at the full rate, which can be far more than the tax you actually owe. Apply on the portal for a <b>lower deduction certificate</b> before the sale, so the buyer deducts only the right amount. You can repatriate the sale money with Forms 15CA and 15CB, within the RBI limits.',
+      more: ['Selling property: tax and TDS', '/insights/selling-property-tds-indexation-nri-sellers'], p: 'tax' },
+    { id: 'returning', t: 'nri', q: 'I am moving back to India. What changes?', k: 'returning nri moving back india rnor return home foreign income retire',
+      a: 'For the first years back you are often "resident but not ordinarily resident" (RNOR), when most foreign income is still not taxed in India. Plan before you land: redesignate NRE and NRO accounts, decide on foreign retirement accounts and funds, and report foreign assets in your return once you become fully resident.',
+      more: ['India and US residency rules', '/insights/residency-rules-india-us-income-taxability'], p: 'tax' },
     // US desk
     { id: 'us-who', t: 'us', q: 'Who prepares US returns at RB Shah?', k: 'us tax who prepares cpa ptin irs desk 1040 credentials',
       a: 'The US desk of R B Shah Consultancy LLP, India. Returns are prepared and signed under an IRS Preparer Tax Identification Number (PTIN). We are not a US CPA firm and don\'t do audit or attest work. We work in your time zone and you can pay in rupees if you live in India.',
@@ -102,6 +153,12 @@
     { id: 'pfic', t: 'us', q: 'I moved to the US. Are my Indian mutual funds a problem?', k: 'pfic 8621 mutual fund h1b green card moved us indian fund ulip etf dual status',
       a: 'Usually, yes. For US tax, Indian mutual funds and ETFs are PFICs, taxed harshly unless you make the right election, with Form 8621 for each fund. Your first year in the US may also be a dual-status year with its own choices. It is worth planning before you sell anything.',
       more: ['US tax filing for Indians in the US', '/us-tax-filing-for-indians'], p: 'us' },
+    { id: 'itin', t: 'us', q: 'My spouse has no SSN. How do we file?', k: 'itin w7 spouse dependent ssn no social security number joint',
+      a: 'A spouse or dependent who can\'t get a Social Security number applies for an <b>ITIN</b> with Form W-7, usually sent with the tax return and a certified copy of the passport. With an ITIN, you can file jointly and claim the credits that allow it.',
+      p: 'us' },
+    { id: 'state', t: 'us', q: 'Do I need to file a state return?', k: 'state return california new jersey new york texas florida washington moved states',
+      a: 'Usually yes, in the state where you live, and sometimes in a state where you worked. Texas, Florida, Washington and a few others have no state income tax on wages. If you moved during the year, you may file part-year returns in both states.',
+      p: 'us' },
     { id: 'us-fee', t: 'us', q: 'How much does a US return cost?', k: 'us fee price cost charge quote estimate how much 1040 fbar',
       a: 'Our US fee estimator gives an indicative range in a minute: pick the return, add FBAR, state returns or business filings, and send it to us. We confirm one fixed fee after seeing your documents.',
       more: ['US fee estimator', '/us-tax-quote'], p: 'us' },
@@ -122,6 +179,18 @@
     { id: 'ipo', t: 'biz', q: 'Can my company list on the SME exchange?', k: 'sme ipo listing bse nse emerge public issue',
       a: 'Companies with operating profit of at least ₹1 crore in two of the last three years can list on BSE SME or NSE Emerge, within the SME size limits. A typical SME IPO takes four to six months and costs roughly 8% to 15% of the amount raised.',
       more: ['SME IPO: steps, costs, eligibility', '/insights/sme-ipo-steps-costs-eligibility'], p: 'cons' },
+    { id: 'udyam', t: 'biz', q: 'Should I register on Udyam as an MSME?', k: 'udyam msme registration micro small medium certificate 45 days payment',
+      a: 'Yes, if you qualify. Udyam registration is free and online, and it is needed for most MSME benefits: state subsidies, collateral-free loans under CGTMSE, and protection against late payment. Buyers must pay a registered micro or small supplier within 45 days, or they lose the tax deduction for that expense.',
+      p: 'cons' },
+    { id: 'roc', t: 'biz', q: 'What annual filings does my company or LLP have?', k: 'roc annual filing aoc 4 mgt 7 agm llp form 11 form 8 mca company compliance director kyc',
+      a: 'A private company holds its AGM by 30 September, files financial statements (AOC-4) within 30 days of it and the annual return (MGT-7) within 60 days. An LLP files Form 11 by 30 May and Form 8 by 30 October. Directors and partners also file KYC. Late fees run per day, so it adds up.',
+      more: ['Compliance calendar', '/compliance-calendar'], p: 'cons' },
+    { id: 'projreport', t: 'biz', q: 'Can you prepare a project report for a bank loan?', k: 'project report cma data dpr bank loan proposal projections feasibility',
+      a: 'Yes. We prepare project reports and CMA data with projections the bank will test: capacity, costs, working capital, repayment and ratios. We also check which subsidies and interest schemes the project qualifies for, since they change the numbers.',
+      more: ['Funding and incentive consulting', '/consulting'], p: 'cons' },
+    { id: 'fema', t: 'biz', q: 'I want to invest abroad or take foreign funding', k: 'fema odi fdi foreign investment abroad overseas subsidiary rbi compliance ecb',
+      a: 'Investing in a foreign company (ODI) or taking foreign investment (FDI) both need RBI reporting through your bank, within set time limits, and some sectors have caps or need approval. Missing a filing leads to late fees or compounding, so plan the route before the money moves.',
+      more: ['Foreign exchange and FEMA', '/consulting'], p: 'cons' },
     { id: 'mgmt', t: 'biz', q: 'Do you help with strategy and growth?', k: 'management consulting strategy growth process sop operations pricing costing systems',
       a: 'Yes. Our management consulting practice works on strategy, costing and pricing, processes, systems and the people side of growing businesses, in India and the US.',
       more: ['Management consulting', '/management-consulting'], p: 'mgmt' },
@@ -219,14 +288,17 @@
   }
 
   function menu(intro) {
-    add('bot', (intro || 'What would you like to know about?') + chips(TOPICS.map(function (t) { return [t[1], 't:' + t[0]]; })));
+    add('bot', (intro || 'What would you like to know about?') + chips(TOPICS.map(function (t) { return [t[1], 't:' + t[0]]; }).concat([['Ask our team my own question', 'ask']])));
   }
 
-  function topic(id) {
+  // A topic lists its questions eight at a time.
+  function topic(id, page) {
+    page = page || 0;
     var name = TOPICS.filter(function (t) { return t[0] === id; })[0];
-    var qs = FAQ.filter(function (f) { return f.t === id; });
-    add('bot', 'Common questions on ' + esc(name ? name[1].toLowerCase() : 'this') + ':' +
-      chips(qs.map(function (f) { return [f.q, 'f:' + f.id]; }).concat([['Something else', 'other'], ['Back to topics', 'menu']])));
+    var qs = FAQ.filter(function (f) { return f.t === id; }), n = 8, part = qs.slice(page * n, page * n + n);
+    var extra = (page * n + n < qs.length) ? [['More ' + (name ? name[1].split(',')[0].toLowerCase() : '') + ' questions', 't:' + id + ':' + (page + 1)]] : [];
+    add('bot', (page ? 'More questions:' : 'Common questions on ' + esc(name ? name[1].toLowerCase() : 'this') + ':') +
+      chips(part.map(function (f) { return [f.q, 'f:' + f.id]; }).concat(extra, [['Ask our team my own question', 'ask'], ['Back to topics', 'menu']])));
   }
 
   function answer(f) {
@@ -234,12 +306,75 @@
     add('bot', '<p>' + f.a + '</p>' +
       (f.more ? '<p class="rbc-more"><a href="' + esc(f.more[1]) + '">' + f.more[0] + ' &rarr;</a></p>' : '') +
       '<p class="rbc-next">' + (f.nobook ? 'Need more?' : 'Every case is different. For advice on yours, talk to our team:') + '</p>' +
-      ctas(f) + chips(rel.map(function (x) { return [x.q, 'f:' + x.id]; }).concat([['Other topics', 'menu']])));
+      ctas(f) + chips(rel.map(function (x) { return [x.q, 'f:' + x.id]; }).concat([['Ask our team my own question', 'ask'], ['Other topics', 'menu']])));
   }
 
   function other(q) {
-    add('bot', '<p>I don\'t have a ready answer for that' + (q ? '' : ' here') + '. Our team will help: book a time, or send your question and we reply by email.</p>' +
-      ctas(null, q) + chips([['Back to topics', 'menu']]));
+    add('bot', '<p>I don\'t have a ready answer for that' + (q ? '' : ' here') + '. Send it to our team below and we will reply by email or phone, or book a time to talk.</p>');
+    askForm(q);
+  }
+
+  // Visitor's own question: a short form inside the chat, sent to the office inbox by Web3Forms.
+  var lastQ = '';
+  function askForm(q) {
+    q = q || lastQ || '';
+    var id = 'rbc-f' + Date.now();
+    add('bot', '<form class="rbc-ask" novalidate>' +
+      '<p><b>Ask our team</b></p>' +
+      '<label for="' + id + 'n">Your name</label><input id="' + id + 'n" name="name" required maxlength="80" autocomplete="name">' +
+      '<label for="' + id + 'e">Email</label><input id="' + id + 'e" name="email" type="email" required maxlength="120" autocomplete="email">' +
+      '<label for="' + id + 'p">Phone or WhatsApp (optional)</label><input id="' + id + 'p" name="phone" type="tel" maxlength="20" autocomplete="tel">' +
+      '<label for="' + id + 'q">Your question</label><textarea id="' + id + 'q" name="question" required maxlength="1500" rows="4">' + esc(q) + '</textarea>' +
+      '<div class="rbc-chk"><input id="' + id + 'k" type="checkbox" required><label for="' + id + 'k">I agree to RB Shah Group storing these details to reply to me.</label></div>' +
+      '<div class="rbc-cap"></div>' +
+      '<button type="submit" class="rbc-btn rbc-btn--go">Send my question</button><p class="rbc-fm" role="status"></p></form>' +
+      ctas(null, q).replace(/<a class="rbc-btn" href="\/contact[^>]*>Send us a message<\/a>/, ''), false);
+    var f = log.lastChild.querySelector('form');
+    if (C.web3formsKey && C.hcaptcha) captcha(f.querySelector('.rbc-cap'));
+    var first = f.querySelector(q ? 'input' : 'textarea'); if (first) try { first.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  var HC_KEY = '50b2fe65-b00b-4b9e-ad62-3ba471098be2'; // Web3Forms' public hCaptcha site key
+  function captcha(el) {
+    function go() { try { el.setAttribute('data-wid', w.hcaptcha.render(el, { sitekey: HC_KEY, size: 'compact' })); } catch (e) {} }
+    if (w.hcaptcha && w.hcaptcha.render) return go();
+    w.rbcHc = go;
+    if (!d.getElementById('rbc-hc')) {
+      var sc = d.createElement('script'); sc.id = 'rbc-hc'; sc.async = true; sc.src = 'https://js.hcaptcha.com/1/api.js?render=explicit&onload=rbcHc';
+      d.head.appendChild(sc);
+    }
+  }
+
+  function sendAsk(f) {
+    var m = f.querySelector('.rbc-fm'), btn = f.querySelector('button[type=submit]');
+    function say(t) { m.textContent = t; }
+    var bad = Array.prototype.filter.call(f.querySelectorAll('[required]'), function (x) { return x.type === 'checkbox' ? !x.checked : !x.value.trim() || (x.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.value)); });
+    if (bad.length) { say(bad[0].type === 'checkbox' ? 'Please tick the box so we can reply.' : 'Please fill in your name, a valid email and your question.'); bad[0].focus(); return; }
+    if (!C.web3formsKey) { say('This form is not connected yet. Please email taxation@rbshah.co.in.'); return; }
+    var fd = new FormData();
+    fd.append('access_key', C.web3formsKey);
+    fd.append('subject', 'Chat question from ' + f.elements['name'].value.trim() + ' – rbshah.co.in');
+    fd.append('from_name', 'rbshah.co.in help chat');
+    fd.append('name', f.elements['name'].value.trim()); fd.append('email', f.elements['email'].value.trim());
+    fd.append('phone', f.elements['phone'].value.trim()); fd.append('message', f.elements['question'].value.trim());
+    fd.append('page', location.pathname);
+    fd.append('chat_so_far', st.log.filter(function (x) { return x[0] === 'you'; }).map(function (x) { return x[1].replace(/<[^>]+>/g, ''); }).slice(-8).join(' | '));
+    fd.append('botcheck', '');
+    if (C.hcaptcha && w.hcaptcha) {
+      var cap = f.querySelector('.rbc-cap'), wid = cap && cap.getAttribute('data-wid'), tok = '';
+      try { tok = w.hcaptcha.getResponse(wid || undefined); } catch (e) {}
+      if (!tok) { say('Please tick the "I am human" box.'); return; }
+      fd.append('h-captcha-response', tok);
+    }
+    btn.disabled = true; say('Sending…');
+    fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.success) {
+        var q = f.elements['question'].value.trim();
+        f.parentNode.removeChild(f);
+        add('you', esc(q));
+        add('bot', '<p>Thank you. Your question has reached our team, and we will reply by email' + (fd.get('phone') ? ' or phone' : '') + '.</p>' + chips([['Back to topics', 'menu']]));
+      } else { say('Sorry, that did not go through' + (j && j.message ? ': ' + j.message : '') + '. Please email taxation@rbshah.co.in.'); btn.disabled = false; }
+    }).catch(function () { say('Sorry, that did not go through. Please email taxation@rbshah.co.in.'); btn.disabled = false; });
   }
 
   // Free text: score each answer by keyword and question-word overlap.
@@ -248,25 +383,34 @@
   function search(q) {
     var ws = words(q);
     return FAQ.map(function (f) {
-      var kw = ' ' + f.k + ' ', qq = ' ' + words(f.q).join(' ') + ' ', s = 0;
+      var kw = ' ' + f.k + ' ', qq = ' ' + words(f.q).join(' ') + ' ', s = 0, hit = 0;
       ws.forEach(function (x) {
-        if (kw.indexOf(' ' + x + ' ') >= 0) s += 3;
-        else if (x.length > 3 && kw.indexOf(' ' + x.slice(0, -1)) >= 0) s += 2; // plurals and close forms
-        if (qq.indexOf(' ' + x + ' ') >= 0) s += 1;
+        var h = 0;
+        if (kw.indexOf(' ' + x + ' ') >= 0) h = 3;
+        else if (x.length > 3 && kw.indexOf(' ' + x.slice(0, -1)) >= 0) h = 2; // plurals and close forms
+        if (qq.indexOf(' ' + x + ' ') >= 0) h += 1;
+        if (h) hit++;
+        s += h;
       });
-      return [s, f];
+      return [s, f, ws.length ? hit / ws.length : 0];
     }).filter(function (r) { return r[0] >= 3; }).sort(function (a, b) { return b[0] - a[0]; });
   }
 
   function ask(q) {
     q = q.trim(); if (!q) return;
-    add('you', esc(q));
+    add('you', esc(q)); lastQ = q;
     if (/^(hi|hello|hey|namaste|good (morning|afternoon|evening))\b/i.test(q) && q.split(/\s+/).length < 4) { menu('Hello! Pick a topic, or type your question.'); return; }
     if (/\b(book|appointment|meeting|call me|callback|speak|talk to|human|person|someone)\b/i.test(q)) {
       add('bot', '<p>Happy to put you in touch with the team.</p>' + ctas(null, q)); return;
     }
     var r = search(q);
     if (!r.length) { other(q); return; }
+    // A weak match (most of the words unexplained): offer the nearest answers and the team, not a confident answer.
+    if (r[0][2] < 0.5 && words(q).length >= 3) {
+      add('bot', '<p>I\'m not sure I have the right answer for that. Is it one of these? If not, send your question to our team.</p>' +
+        chips(r.slice(0, 3).map(function (x) { return [x[1].q, 'f:' + x[1].id]; }).concat([['Ask our team my own question', 'ask']])));
+      return;
+    }
     answer(r[0][1]);
     var also = r.slice(1, 3).filter(function (x) { return x[0] >= r[0][0] - 2; });
     if (also.length) add('bot', 'Related:' + chips(also.map(function (x) { return [x[1].q, 'f:' + x[1].id]; })));
@@ -276,7 +420,8 @@
     if (label) add('you', esc(label));
     if (a === 'menu') return menu();
     if (a === 'other') return other('');
-    if (a.indexOf('t:') === 0) return topic(a.slice(2));
+    if (a === 'ask') return askForm('');
+    if (a.indexOf('t:') === 0) { var tp = a.slice(2).split(':'); return topic(tp[0], +tp[1] || 0); }
     if (a.indexOf('f:') === 0) {
       var f = FAQ.filter(function (x) { return x.id === a.slice(2); })[0];
       if (f) answer(f);
@@ -301,6 +446,9 @@
   root.querySelector('.rbc-x').addEventListener('click', function () { open(false); });
   box.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
   form.addEventListener('submit', function (e) { e.preventDefault(); var q = inp.value; inp.value = ''; ask(q); });
+  log.addEventListener('submit', function (e) {
+    if (e.target.classList && e.target.classList.contains('rbc-ask')) { e.preventDefault(); sendAsk(e.target); }
+  });
   log.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.rbc-chip');
     if (b) act(b.getAttribute('data-a'), b.textContent);

@@ -37,6 +37,18 @@ body.rbc-bookbar.bookbar-on #rbc.rbc--wa{--rbc-b:148px}
 .rbc-ft{margin:0;padding:0 12px 10px;font-size:11px;color:var(--muted,#666);background:var(--paper,#fff)}
 .rbc-ft a{color:inherit}
 .rbc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* "Ask our team" form inside the chat */
+.rbc-ask{display:flex;flex-direction:column;gap:4px}
+.rbc-ask label{font-size:var(--t-xs,13px);font-weight:700;margin-top:4px}
+.rbc-ask input,.rbc-ask textarea{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--paper,#fff);color:var(--text,#222);width:100%;box-sizing:border-box}
+.rbc-ask textarea{resize:vertical;min-height:80px}
+.rbc-chk{display:flex;gap:8px;align-items:flex-start;margin-top:6px}
+.rbc-chk input{width:auto;margin-top:3px}
+.rbc-chk label{font-weight:400;margin:0}
+.rbc-cap{margin-top:6px}
+.rbc-ask .rbc-btn{align-self:flex-start;margin-top:8px;cursor:pointer;font:inherit;font-size:var(--t-xs,13px);font-weight:700}
+.rbc-fm{margin:4px 0 0;font-size:var(--t-xs,13px);color:var(--muted,#666)}
+.rbc-fm:empty{display:none}
 @media (max-width:600px){
   .rbc-fab span{display:none}.rbc-fab{padding:12px}
   .rbc-box{right:0;left:0;bottom:0;width:100%;height:min(85vh,100dvh);border-radius:14px 14px 0 0}
