@@ -228,12 +228,12 @@
   if (wa) root.className = 'rbc--wa';
   root.innerHTML =
     '<div class="rbc-hi" hidden><button type="button" class="rbc-hi__x" aria-label="Dismiss">&times;</button>' +
-      '<b>Hi, I\'m FinBuddy!</b> Questions on tax, GST, NRI or US filing? Ask me.</div>' +
+      '<b>Hello, I\'m RB FinBuddy.</b> Have a question on tax, GST, NRI or US filing? I can help.</div>' +
     '<button class="rbc-fab" type="button" aria-expanded="false" aria-controls="rbc-box" aria-label="Chat with RB FinBuddy">' +
       '<img src="' + face + '" alt="" width="56" height="56"><span>Ask <b>FinBuddy</b></span></button>' +
     '<section class="rbc-box" id="rbc-box" role="dialog" aria-label="RB FinBuddy" hidden>' +
       '<header class="rbc-hd"><img class="rbc-av" src="' + face + '" alt="" width="44" height="44">' +
-        '<div><b>RB FinBuddy</b><small>Your buddy at RB Shah Group</small></div>' +
+        '<div><b>RB FinBuddy</b><small>RB Shah Group &middot; Rajkot &middot; Since 1990</small></div>' +
         '<button type="button" class="rbc-x" aria-label="Close FinBuddy">&times;</button></header>' +
       '<div class="rbc-log" role="log" aria-live="polite"></div>' +
       '<form class="rbc-in" autocomplete="off"><label class="rbc-sr" for="rbc-q">Type your question</label>' +
@@ -402,7 +402,7 @@
   function ask(q) {
     q = q.trim(); if (!q) return;
     add('you', esc(q)); lastQ = q;
-    if (/^(hi|hello|hey|namaste|good (morning|afternoon|evening))\b/i.test(q) && q.split(/\s+/).length < 4) { menu('Hello! FinBuddy here. Pick a topic, or type your question.'); return; }
+    if (/^(hi|hello|hey|namaste|good (morning|afternoon|evening))\b/i.test(q) && q.split(/\s+/).length < 4) { menu('Hello. Pick a topic, or type your question.'); return; }
     if (/\b(book|appointment|meeting|call me|callback|speak|talk to|human|person|someone)\b/i.test(q)) {
       add('bot', '<p>Happy to put you in touch with the team.</p>' + ctas(null, q)); return;
     }
@@ -437,7 +437,7 @@
     if (on) {
       if (!log.childNodes.length) {
         if (st.log.length) { st.log.forEach(function (m) { add(m[0], m[1], false); }); lastYou = null; }
-        else menu('Hi, I\'m <b>FinBuddy</b>, your buddy at RB Shah Group. I can answer common questions on tax, GST, NRI and US filings, funding and subsidies, and put you in touch with the right person. What is it about?');
+        else menu('Hello, I\'m <b>RB FinBuddy</b> from RB Shah Group. I can answer common questions on tax, GST, NRI and US filings, funding and subsidies, and put you in touch with the right person. What is it about?');
       }
       if (!lastYou) log.scrollTop = log.scrollHeight;
       if (w.matchMedia && !w.matchMedia('(max-width:600px)').matches) inp.focus(); else box.focus();
