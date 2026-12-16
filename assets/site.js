@@ -45,7 +45,14 @@
       up.then(function () { return fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd }); })
         .then(function (r) { return r.json(); })
         .then(function (j) {
-          if (j && j.success) { f.reset(); say('Thank you. Your message has reached us and we will reply by email.'); }
+          if (j && j.success) {
+            f.reset();
+            if (f.getAttribute('data-guide')) {
+              say('Thank you. Your guide is ready.');
+              var dl = d.createElement('a'); dl.className = 'btn btn--ink dl'; dl.href = f.getAttribute('data-guide'); dl.setAttribute('download', '');
+              dl.textContent = 'Download the PDF'; if (msg) msg.appendChild(dl); dl.focus();
+            } else say(f.getAttribute('data-thanks') || 'Thank you. Your message has reached us and we will reply by email.');
+          }
           else { say('Sorry, that did not go through' + (j && j.message ? ': ' + j.message : '') + '. Please email taxation@rbshah.co.in.'); }
         })
         .catch(function (err) { say('Sorry, that did not go through' + (err && err.message && cv ? ': ' + err.message : '') + '. Please email taxation@rbshah.co.in.'); })
@@ -62,6 +69,19 @@
     a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg><span>WhatsApp</span>';
     d.body.appendChild(a);
   }
+
+  // Book a call: embed the online booking page when one is set in config.js, else keep the request-a-call form.
+  Array.prototype.forEach.call(d.querySelectorAll('[data-booking]'), function (box) {
+    var url = C.bookingUrl, live = box.querySelector('.book__live'), alt = box.querySelector('form');
+    if (!url || !live) return;
+    var src = url;
+    if (/calendly\.com/.test(url)) src += (url.indexOf('?') < 0 ? '?' : '&') + 'embed_type=Inline&hide_gdpr_banner=1&embed_domain=' + encodeURIComponent(location.host);
+    var fr = d.createElement('iframe'); fr.src = src; fr.title = 'Book a call'; fr.loading = 'lazy';
+    var p = d.createElement('p'); p.className = 'book__alt';
+    p.innerHTML = 'Calendar not loading? <a target="_blank" rel="noopener" href="' + url.replace(/"/g, '') + '">Open the booking page</a>.';
+    live.appendChild(fr); live.appendChild(p); live.hidden = false;
+    if (alt) alt.style.display = 'none';
+  });
 
   // Google Business Profile links appear once the profile URL is set.
   Array.prototype.forEach.call(d.querySelectorAll('[data-gbp]'), function (el) {

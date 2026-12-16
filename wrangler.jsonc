@@ -1,17 +1,24 @@
 {
   "name": "rbs2-0",
   "compatibility_date": "2026-12-01",
-  // Small worker for CV uploads on the careers forms; every other request goes straight to the static site.
+  // Small worker for CV uploads, the admin panel (/admin/) and the few pages that show admin changes.
+  // Every other request goes straight to the static site.
   "main": "worker/index.js",
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/api/*", "/admin", "/admin/*", "/media/*",
+      "/", "/insights", "/insights/*", "/services", "/us-tax-quote", "/sitemap.xml"
+    ]
   },
   // R2 bucket that stores uploaded CVs. Create it in Cloudflare (R2 > Create bucket) before merging.
   "r2_buckets": [{ "binding": "CVS", "bucket_name": "rbs-cvs" }],
+  // Admin content: prices, blog posts, services and uploaded images. The login password is the
+  // ADMIN_PASSWORD secret, set in Cloudflare (Workers & Pages > rbs2-0 > Settings > Variables and secrets).
+  "kv_namespaces": [{ "binding": "CONTENT", "id": "c25f00fdd7804e5a9c13d106777721ef" }],
   // Needed by `wrangler preview`, which Workers Builds runs for non-production branches.
   "previews": {}
 }

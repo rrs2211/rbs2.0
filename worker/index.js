@@ -1,8 +1,15 @@
-// Serves the static site, plus two small endpoints for CV uploads on the careers forms:
+// Serves the static site, plus:
 //   POST /api/cv           store one PDF or Word file in R2, return a signed download link
 //   GET  /api/cv/<key>     download a stored CV, only with a valid, unexpired signature
-// The link is then sent to Web3Forms by the browser with the rest of the application,
+//   /admin/, /api/admin/*  the admin panel for prices, blog posts and services (worker/admin.js)
+//   a few public pages that pick up admin changes: home, /insights, /insights/<post>,
+//   /services, /us-tax-quote, /sitemap.xml and /media/<image> (worker/site.js)
+// The CV link is sent to Web3Forms by the browser with the rest of the application,
 // so the email to the office carries a private link instead of the file.
+
+import { adminApi, adminPage, isAuthed } from "./admin.js";
+import { json, hmac as sign, timingSafeEqual } from "./util.js";
+import { homePage, insightsPage, insightsChild, servicesPage, quotePage, sitemap, media } from "./site.js";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 const LINK_DAYS = 180; // how long the emailed link keeps working
@@ -17,7 +24,24 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/cv" && request.method === "POST") return upload(request, env, url);
     if (url.pathname.startsWith("/api/cv/") && request.method === "GET") return download(env, url);
+    if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url);
     if (url.pathname.startsWith("/api/")) return json({ success: false, message: "Not found" }, 404);
+    if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
+    try {
+      const p = url.pathname;
+      if (p === "/admin" || p.startsWith("/admin/")) return await adminPage(request, env, url);
+      if (p.startsWith("/media/")) return await media(env, url);
+      if (!env.CONTENT) return env.ASSETS.fetch(request);
+      if (p === "/") return await homePage(request, env, url);
+      if (p === "/insights") return await insightsPage(request, env, url);
+      if (p.startsWith("/insights/")) return await insightsChild(request, env, url, await isAuthed(request, env));
+      if (p === "/services") return await servicesPage(request, env, url);
+      if (p === "/us-tax-quote") return await quotePage(request, env, url);
+      if (p === "/sitemap.xml") return await sitemap(request, env, url);
+    } catch (e) {
+      // Never let an admin-content problem take a page down: fall back to the static file.
+      console.error("page rewrite failed", url.pathname, e && e.stack);
+    }
     return env.ASSETS.fetch(request);
   },
 };
@@ -77,19 +101,3 @@ function magicOk(ext, b) {
   return false;
 }
 
-async function sign(secret, data) {
-  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const s = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(data)));
-  return [...s].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-
-function timingSafeEqual(a, b) {
-  if (a.length !== b.length) return false;
-  let r = 0;
-  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return r === 0;
-}
-
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-}

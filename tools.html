@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tax calculators: income tax, HRA, GST, EMI, advance tax | RB Shah Group</title><meta name="description" content="Free calculators for tax year 2026-27: old vs new regime income tax, HRA exemption, GST, loan EMI and advance tax instalments."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap"><style>/* RB Shah Group
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tax calculators: income tax, HRA, capital gains, NRI and US residency | RB Shah Group</title><meta name="description" content="Free calculators for 2026-27: old vs new regime, HRA, capital gains, India residential status (NRI or RNOR), the US substantial presence test, GST, EMI and advance tax."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap"><style>/* RB Shah Group
    Layout: white pages with pale green bands on a 1240px measure; line illustrations and icon badges
    carry the colour; the double rule drawn under a ledger total is the one signature mark. */
 :root{
@@ -302,7 +302,7 @@ table.tbl{border-collapse:collapse;width:100%;min-width:560px;font-size:var(--t-
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 mark.guess{background:#FFF6C9;color:#4A3F00;padding:0 4px;font-size:.8em;font-weight:700}
-</style><link rel="canonical" href="https://rbshah.co.in/tools"><meta property="og:type" content="website"><meta property="og:site_name" content="RB Shah Group"><meta property="og:title" content="Tax calculators: income tax, HRA, GST, EMI, advance tax | RB Shah Group"><meta property="og:description" content="Free calculators for tax year 2026-27: old vs new regime income tax, HRA exemption, GST, loan EMI and advance tax instalments."><meta property="og:url" content="https://rbshah.co.in/tools"><meta name="theme-color" content="#1D7527"><link rel="stylesheet" href="assets/site.css"><script src="assets/config.js" defer></script><script src="assets/site.js" defer></script><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta property="og:image" content="https://rbshah.co.in/assets/brand/og-image.png"><meta name="twitter:card" content="summary_large_image">
+</style><link rel="canonical" href="https://rbshah.co.in/tools"><meta property="og:type" content="website"><meta property="og:site_name" content="RB Shah Group"><meta property="og:title" content="Tax calculators: income tax, HRA, capital gains, NRI and US residency | RB Shah Group"><meta property="og:description" content="Free calculators for 2026-27: old vs new regime, HRA, capital gains, India residential status (NRI or RNOR), the US substantial presence test, GST, EMI and advance tax."><meta property="og:url" content="https://rbshah.co.in/tools"><meta name="theme-color" content="#1D7527"><link rel="stylesheet" href="assets/site.css"><script src="assets/config.js" defer></script><script src="assets/site.js" defer></script><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta property="og:image" content="https://rbshah.co.in/assets/brand/og-image.png"><meta name="twitter:card" content="summary_large_image">
 </head>
 <body data-wa>
 <a class="skip" href="#main">Skip to content</a>
@@ -366,6 +366,47 @@ mark.guess{background:#FFF6C9;color:#4A3F00;padding:0 4px;font-size:.8em;font-we
 </div>
 <div class="out" id="a-out"></div></div>
 
+<div class="tcalc" id="capital-gains"><h2>Capital gains tax on shares, funds and property</h2>
+<p class="note">For tax year 2026-27. Listed equity is long-term after 12 months; land, buildings and unlisted shares after 24 months. Debt funds bought on or after 1 April 2023 are taxed at your slab rate however long you hold them.</p>
+<div class="in" id="cg">
+<div><label for="c-type">Asset</label><select id="c-type"><option value="eq">Listed shares or equity funds</option><option value="bond">Listed bonds or gold ETFs</option><option value="unl">Unlisted shares, gold or international funds</option><option value="prop">Land or building</option><option value="debt">Debt funds bought from April 2023</option></select></div>
+<div><label for="c-buy">Bought on</label><input id="c-buy" type="date" value="2024-04-10"></div>
+<div><label for="c-sell">Sold on</label><input id="c-sell" type="date" value="2026-12-15"></div>
+<div><label for="c-cost">Purchase cost (₹)</label><input id="c-cost" type="number" inputmode="numeric" min="0" value="1000000"></div>
+<div><label for="c-sale">Sale value (₹)</label><input id="c-sale" type="number" inputmode="numeric" min="0" value="1300000"></div>
+<div><label for="c-exp">Selling expenses (₹)</label><input id="c-exp" type="number" inputmode="numeric" min="0" value="0"></div>
+<div><label for="c-slab">Your slab rate</label><select id="c-slab"><option value="0">0%</option><option value="0.05">5%</option><option value="0.1">10%</option><option value="0.15">15%</option><option value="0.2">20%</option><option value="0.25">25%</option><option value="0.3" selected>30%</option></select></div>
+<div><label for="c-used">Equity LTCG already this year (₹)</label><input id="c-used" type="number" inputmode="numeric" min="0" value="0"></div>
+</div>
+<div class="out"><div><span>Holding</span><b id="c-term">–</b></div><div><span>Gain</span><b id="c-gain">₹0</b></div><div><span>Rate</span><b id="c-rate">–</b></div><div><span>Tax with cess</span><b id="c-tax">₹0</b></div></div>
+<p class="note" id="c-note"></p></div>
+
+<div class="tcalc" id="india-residency"><h2>India residential status: resident, RNOR or NRI?</h2>
+<p class="note">For tax year 2026-27 (1 April 2026 to 31 March 2027). Count the day you arrive and the day you leave as days in India.</p>
+<div class="in" id="india-res">
+<div><label for="r-days">Days in India this year</label><input id="r-days" type="number" inputmode="numeric" min="0" max="366" value="75"></div>
+<div><label for="r-prev4">Days in India, previous 4 years</label><input id="r-prev4" type="number" inputmode="numeric" min="0" value="400"></div>
+<div><label for="r-who">You are</label><select id="r-who"><option value="visit" selected>Indian citizen or of Indian origin, living abroad and visiting</option><option value="emp">Indian citizen who left India this year for a job abroad</option><option value="citizen">Indian citizen or of Indian origin, none of the above</option><option value="foreign">Foreign national, not of Indian origin</option></select></div>
+<div><label for="r-inc">Indian income (not foreign income)</label><select id="r-inc"><option value="0">₹15 lakh or less</option><option value="1">More than ₹15 lakh</option></select></div>
+<div><label for="r-taxed">Liable to tax in another country?</label><select id="r-taxed"><option value="1">Yes</option><option value="0">No (for example, you live in the UAE)</option></select></div>
+<div><label for="r-nr10">Years non-resident, of the previous 10</label><input id="r-nr10" type="number" inputmode="numeric" min="0" max="10" value="6"></div>
+<div><label for="r-prev7">Days in India, previous 7 years</label><input id="r-prev7" type="number" inputmode="numeric" min="0" value="900"></div>
+</div>
+<div class="verdict" id="r-v" role="status" aria-live="polite"></div>
+<p class="note">The deemed-resident rule applies to Indian citizens only. Residency under tax law can differ from your status under FEMA, which governs your bank accounts.</p></div>
+
+<div class="tcalc" id="us-residency"><h2>US residency: the substantial presence test</h2>
+<p class="note">For calendar year 2026. Count days physically present in the US. Leave out days as an F, J, M or Q student or trainee, days in transit under 24 hours, and other exempt days.</p>
+<div class="in" id="spt">
+<div><label for="s-c">Days in the US in 2026</label><input id="s-c" type="number" inputmode="numeric" min="0" max="366" value="120"></div>
+<div><label for="s-p1">Days in 2025</label><input id="s-p1" type="number" inputmode="numeric" min="0" max="365" value="120"></div>
+<div><label for="s-p2">Days in 2024</label><input id="s-p2" type="number" inputmode="numeric" min="0" max="366" value="120"></div>
+<div style="align-self:end"><label class="chk2" for="s-gc"><input id="s-gc" type="checkbox"> I held a green card in 2026</label></div>
+</div>
+<div class="out"><div><span>Days in 2026</span><b id="s-cur">0</b></div><div><span>Weighted total (need 183)</span><b id="s-w">0</b></div></div>
+<div class="verdict" id="s-v" role="status" aria-live="polite"></div>
+<p class="note">Under 183 days in 2026 with a closer connection to India? Form 8840 can keep you a nonresident. <a href="us-tax-filing-for-indians">US tax filing for Indians in the US</a>.</p></div>
+
 </div></section>
 <script>
 {
@@ -406,6 +447,7 @@ wire(['t-sal','t-oth','t-ded','t-age'],tax);wire(['h-basic','h-hra','h-rent','h-
 wire(['g-amt','g-rate','g-mode','g-sup'],gst);wire(['e-p','e-r','e-n'],emi);wire(['a-tax','a-tds','a-pre'],adv);
 }
 </script>
+<section class="sec sec--mist"><div class="wrap"><div class="sh"><div><span class="eyebrow">More free help</span><h2>Need more than a number?</h2></div></div><div class="lp-links"><a href="guides">Free tax guides<span>NRI checklist, US tax checklist and US LLC guide, as PDFs</span></a><a href="us-tax-quote">US tax quote estimator<span>See a fee range for your US return in a minute</span></a><a href="contact">Talk to us<span>Questions about your own situation</span></a></div></div></section>
 </main><footer class="ftr"><div class="wrap">
 <div class="ftr__grid">
 <div><img class="logo-l brand-f__logo" src="assets/brand/rb-logo-light.png" width="148" height="144" alt="RB logo: Assurance, Finance, Advisory, SaaS"><img class="logo-d brand-f__logo" src="assets/brand/rb-logo-dark.png" width="142" height="144" alt="RB logo: Assurance, Finance, Advisory, SaaS"><div class="brand-f">RB Shah Group</div>
@@ -429,6 +471,7 @@ wire(['g-amt','g-rate','g-mode','g-sup'],gst);wire(['e-p','e-r','e-n'],emi);wire
 <div><h4>Insights</h4><ul>
 <li><a href="viksit-gujarat-industrial-policy-2026">Viksit Gujarat Industrial Policy 2026</a></li>
 <li><a href="tools">Tax tools and calculators</a></li>
+<li><a href="guides">Free tax guides</a></li>
 <li><a href="compliance-calendar">Compliance calendar</a></li>
 <li><a href="insights#subscribe">Subscribe to updates</a></li></ul></div>
 </div>
@@ -492,4 +535,5 @@ wire(['g-amt','g-rate','g-mode','g-sup'],gst);wire(['e-p','e-r','e-n'],emi);wire
   }
 })();
 </script>
+<script src="assets/tools/capgains.js" defer></script><script src="assets/tools/residency.js" defer></script>
 </body></html>

@@ -6,3 +6,6 @@
 /rbs/*
   Cache-Control: no-cache
   X-Robots-Tag: noindex
+
+/assets/guides/*
+  X-Robots-Tag: noindex
