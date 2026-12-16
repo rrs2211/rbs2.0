@@ -97,4 +97,9 @@
     dd.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); btn.focus(); } });
     d.addEventListener('click', function (e) { if (!dd.contains(e.target)) set(false); });
   });
+  // Help assistant (assets/chat.js): a rule-based FAQ chat on every page except the CA firm page.
+  if (!/chartered-accountants/.test(location.pathname) && !d.body.hasAttribute('data-nochat')) {
+    var cs = d.createElement('script'), me = d.currentScript && d.currentScript.src;
+    cs.src = me ? me.replace(/site\.js(\?.*)?$/, 'chat.js') : '/assets/chat.js'; cs.defer = true; d.body.appendChild(cs);
+  }
 })();
