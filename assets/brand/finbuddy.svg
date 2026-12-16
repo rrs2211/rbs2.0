@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="RB FinBuddy">
+  <defs><clipPath id="c"><circle cx="60" cy="60" r="60"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="120" height="120" fill="#E7F5DF"/>
+    <circle cx="60" cy="60" r="56" fill="#CFEBC0"/>
+    <!-- body: green blazer, white shirt, tie -->
+    <path d="M14 120c2-24 20-36 46-36s44 12 46 36z" fill="#1F7A3A"/>
+    <path d="M46 86l14 18 14-18c-4-2-9-3-14-3s-10 1-14 3z" fill="#fff"/>
+    <path d="M57 90h6l-1 5 3 17-5 6-5-6 3-17z" fill="#7ED957"/>
+    <path d="M44 86l-6 4 10 22 10-12zM76 86l6 4-10 22-10-12z" fill="#16602D"/>
+    <rect x="80" y="100" width="12" height="8" rx="1.5" fill="#7ED957"/>
+    <text x="86" y="106.6" font-family="Arial,Helvetica,sans-serif" font-size="6.5" font-weight="700" text-anchor="middle" fill="#0B1A10">RB</text>
+    <!-- neck -->
+    <path d="M52 74h16v12c-3 3-13 3-16 0z" fill="#D9976A"/>
+    <!-- ears -->
+    <ellipse cx="31" cy="54" rx="6" ry="8" fill="#E8A97C"/><ellipse cx="89" cy="54" rx="6" ry="8" fill="#E8A97C"/>
+    <!-- head (big, caricature) -->
+    <ellipse cx="60" cy="50" rx="29" ry="32" fill="#EDB78C"/>
+    <!-- hair: side parted, with a quiff -->
+    <path d="M30 50c-3-22 10-36 30-36 14 0 26 6 30 18 2 6 1 13 0 18-3-9-7-14-12-16-10 3-26 3-38-2-5 4-8 10-10 18z" fill="#2B2118"/>
+    <path d="M44 18c8-8 26-9 36-1-10-3-22-2-36 1z" fill="#3D2F23"/>
+    <!-- eyebrows -->
+    <path d="M40 41q7-4 13 0" stroke="#2B2118" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M67 41q7-4 13 0" stroke="#2B2118" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- glasses -->
+    <g fill="#fff" fill-opacity=".35" stroke="#13261A" stroke-width="2.6">
+      <rect x="36.5" y="44" width="19" height="14" rx="6"/><rect x="64.5" y="44" width="19" height="14" rx="6"/>
+    </g>
+    <path d="M55.5 50q4.5-3 9 0" stroke="#13261A" stroke-width="2.6" fill="none"/>
+    <!-- eyes with a wink of shine -->
+    <circle cx="46" cy="51" r="3.2" fill="#13261A"/><circle cx="74" cy="51" r="3.2" fill="#13261A"/>
+    <circle cx="47.2" cy="49.8" r="1" fill="#fff"/><circle cx="75.2" cy="49.8" r="1" fill="#fff"/>
+    <!-- nose -->
+    <path d="M60 55q-4 9 0 10q3 0 4-1" stroke="#C98A5E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <!-- moustache and big smile -->
+    <path d="M47 67q6-4 13-1q7-3 13 1q-6 2-13 0q-7 2-13 0z" fill="#2B2118"/>
+    <path d="M47 70q13 13 26 0q-13 5-26 0z" fill="#fff" stroke="#8C3B2A" stroke-width="2" stroke-linejoin="round"/>
+    <!-- cheeks -->
+    <ellipse cx="40" cy="64" rx="4.5" ry="3" fill="#E58C74" opacity=".45"/><ellipse cx="80" cy="64" rx="4.5" ry="3" fill="#E58C74" opacity=".45"/>
+  </g>
+</svg>

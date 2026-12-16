@@ -1,4 +1,4 @@
-/* Help assistant: a rule-based FAQ chat (no AI, no server). Gives short general answers on tax and the
+/* RB FinBuddy, the site's help assistant: a rule-based FAQ chat (no AI, no server). Gives short general answers on tax and the
    group's other work, then hands over to a booking, the contact form or WhatsApp.
    Answers live in FAQ below; edit them there. Loaded by site.js on every page except the CA firm page. */
 (function () {
@@ -8,6 +8,7 @@
 
   var me = d.currentScript && d.currentScript.src;
   var base = me ? me.replace(/chat\.js(\?.*)?$/, '') : '/assets/';
+  var face = base + 'brand/finbuddy.svg';
   var css = d.createElement('link'); css.rel = 'stylesheet'; css.href = base + 'chat.css'; d.head.appendChild(css);
 
   // Practice names must match the options of the "Practice" list on /contact.
@@ -226,12 +227,14 @@
   var root = d.createElement('div'); root.id = 'rbc';
   if (wa) root.className = 'rbc--wa';
   root.innerHTML =
-    '<button class="rbc-fab" type="button" aria-expanded="false" aria-controls="rbc-box">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01z"/></svg>' +
-      '<span>Questions?</span></button>' +
-    '<section class="rbc-box" id="rbc-box" role="dialog" aria-label="Help assistant" hidden>' +
-      '<header class="rbc-hd"><div><b>RB Shah help</b><small>Quick answers, then a person</small></div>' +
-        '<button type="button" class="rbc-x" aria-label="Close help">&times;</button></header>' +
+    '<div class="rbc-hi" hidden><button type="button" class="rbc-hi__x" aria-label="Dismiss">&times;</button>' +
+      '<b>Hi, I\'m FinBuddy!</b> Questions on tax, GST, NRI or US filing? Ask me.</div>' +
+    '<button class="rbc-fab" type="button" aria-expanded="false" aria-controls="rbc-box" aria-label="Chat with RB FinBuddy">' +
+      '<img src="' + face + '" alt="" width="56" height="56"><span>Ask <b>FinBuddy</b></span></button>' +
+    '<section class="rbc-box" id="rbc-box" role="dialog" aria-label="RB FinBuddy" hidden>' +
+      '<header class="rbc-hd"><img class="rbc-av" src="' + face + '" alt="" width="44" height="44">' +
+        '<div><b>RB FinBuddy</b><small>Your buddy at RB Shah Group</small></div>' +
+        '<button type="button" class="rbc-x" aria-label="Close FinBuddy">&times;</button></header>' +
       '<div class="rbc-log" role="log" aria-live="polite"></div>' +
       '<form class="rbc-in" autocomplete="off"><label class="rbc-sr" for="rbc-q">Type your question</label>' +
         '<input id="rbc-q" type="text" maxlength="200" placeholder="Type a question, e.g. GST registration">' +
@@ -399,7 +402,7 @@
   function ask(q) {
     q = q.trim(); if (!q) return;
     add('you', esc(q)); lastQ = q;
-    if (/^(hi|hello|hey|namaste|good (morning|afternoon|evening))\b/i.test(q) && q.split(/\s+/).length < 4) { menu('Hello! Pick a topic, or type your question.'); return; }
+    if (/^(hi|hello|hey|namaste|good (morning|afternoon|evening))\b/i.test(q) && q.split(/\s+/).length < 4) { menu('Hello! FinBuddy here. Pick a topic, or type your question.'); return; }
     if (/\b(book|appointment|meeting|call me|callback|speak|talk to|human|person|someone)\b/i.test(q)) {
       add('bot', '<p>Happy to put you in touch with the team.</p>' + ctas(null, q)); return;
     }
@@ -434,15 +437,22 @@
     if (on) {
       if (!log.childNodes.length) {
         if (st.log.length) { st.log.forEach(function (m) { add(m[0], m[1], false); }); lastYou = null; }
-        else menu('Hello! I can answer common questions on tax, GST, NRI and US filings, funding and subsidies, and point you to the right person. What is it about?');
+        else menu('Hi, I\'m <b>FinBuddy</b>, your buddy at RB Shah Group. I can answer common questions on tax, GST, NRI and US filings, funding and subsidies, and put you in touch with the right person. What is it about?');
       }
       if (!lastYou) log.scrollTop = log.scrollHeight;
       if (w.matchMedia && !w.matchMedia('(max-width:600px)').matches) inp.focus(); else box.focus();
     } else fab.focus();
   }
 
+  // A one-time hello from FinBuddy, a few seconds after the first page of a visit.
+  var hi = root.querySelector('.rbc-hi');
+  function hideHi() { hi.hidden = true; try { sessionStorage.setItem('rbs-chat-hi', '1'); } catch (e) {} }
+  var seen = false; try { seen = !!sessionStorage.getItem('rbs-chat-hi'); } catch (e) {}
+  if (!seen && !st.log.length && !st.open) setTimeout(function () { if (box.hidden) { hi.hidden = false; setTimeout(hideHi, 12000); } }, 4000);
+  hi.addEventListener('click', function (e) { hideHi(); if (!(e.target.classList && e.target.classList.contains('rbc-hi__x'))) open(true); });
+
   box.tabIndex = -1;
-  fab.addEventListener('click', function () { open(box.hidden); });
+  fab.addEventListener('click', function () { hideHi(); open(box.hidden); });
   root.querySelector('.rbc-x').addEventListener('click', function () { open(false); });
   box.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
   form.addEventListener('submit', function (e) { e.preventDefault(); var q = inp.value; inp.value = ''; ask(q); });
