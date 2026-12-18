@@ -124,3 +124,38 @@ article.post p,article.post li{margin:0 0 12px}
 .site .nav a.nav__home{display:inline-flex;align-items:center;gap:6px}
 .nav__home svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:1041px) and (max-width:1140px){.nav__home span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* "What to expect" onboarding pages (what-to-expect*.html): step timeline, document checklist, practice cards. */
+.wte-steps{list-style:none;margin:0;padding:0;counter-reset:w;display:grid;gap:0;max-width:900px}
+.wte-steps li{counter-increment:w;position:relative;padding:0 0 28px 64px;border-left:2px solid var(--line);margin-left:20px}
+.wte-steps li:last-child{border-left-color:transparent;padding-bottom:0}
+.wte-steps li::before{content:counter(w);position:absolute;left:-21px;top:-4px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--green-ink);color:var(--on-green);font-weight:700}
+.wte-steps b{display:block;color:var(--ink);font-size:var(--t-lg);line-height:1.25;margin-bottom:6px}
+.wte-steps p{margin:0 0 6px;max-width:68ch}
+.wte-you{color:var(--muted);font-size:var(--t-sm)}
+.wte-you span{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--green-ink);font-size:var(--t-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.wte-list{background:var(--paper);border:1px solid var(--line);padding:clamp(18px,3vw,32px)}
+.wte-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+.wte-bar .btn{margin:0}
+.wte-count{margin:0 auto 0 0;font-size:var(--t-lg);color:var(--ink)}
+.wte-note{margin:0 0 18px;padding:12px 16px;background:var(--note);color:var(--note-ink);font-size:var(--t-sm)}
+.wte-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(24px,4vw,48px)}
+.wte-group h3{margin:18px 0 8px;font-size:var(--t-lg);color:var(--ink)}
+.wte-group ul{list-style:none;margin:0;padding:0}
+.wte-group li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.wte-group input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--green-ink);cursor:pointer}
+.wte-group label{cursor:pointer;line-height:1.4}
+.wte-group label small{display:block;color:var(--muted);font-size:var(--t-xs);margin-top:2px}
+.wte-group input:checked+label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--green-ink)}
+.wte-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.wte-card{display:flex;flex-direction:column;gap:8px;padding:22px;border:1px solid var(--line);border-top:3px solid var(--green);background:var(--paper);color:var(--text);text-decoration:none;transition:transform .2s,box-shadow .2s}
+.wte-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,42,24,.08)}
+.wte-card b{color:var(--ink);font-size:var(--t-lg);line-height:1.25}
+.wte-card span:last-child{color:var(--muted);font-size:var(--t-sm)}
+@media (max-width:760px){.wte-groups{grid-template-columns:minmax(0,1fr)}.wte-steps li{padding-left:44px}}
+@media print{
+  body.wte .util,body.wte .hdr,body.wte .ftr,body.wte .wa,body.wte #rbc,body.wte .cta,body.wte .hero .row,body.wte .wte-bar .btn,body.wte .skip{display:none!important}
+  body.wte .sec{padding:12px 0!important;background:none!important}
+  body.wte .wte-group li{break-inside:avoid}
+  body.wte .wte-group input:checked+label{text-decoration:none;color:inherit}
+}
+@media print{body.wte-print-list main>section:not(#checklist){display:none!important}body.wte-print-list #checklist .lede{display:none}}
