@@ -90,3 +90,42 @@ html.intro-on body{overflow:hidden}
 .cs .main ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
 .cs .out{background:var(--tint);padding:14px 18px;color:var(--ink)}
 @media (max-width:820px){.cs article{grid-template-columns:minmax(0,1fr)}}
+
+/* Home welcome: a full-screen first view where visitors pick a vertical; scrolling reveals the site. */
+.welcome{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+  background:radial-gradient(900px 600px at 85% 10%,rgba(126,217,87,.22),transparent 60%),radial-gradient(700px 500px at 5% 95%,rgba(126,217,87,.14),transparent 60%),#0F2A18;color:#E9F3E4}
+.welcome::before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.05) 1px,transparent 1px);background-size:calc(100% / 12) 100%;pointer-events:none}
+.welcome__arrows{position:absolute;right:-60px;bottom:-40px;width:min(46vw,560px);opacity:.07;pointer-events:none;animation:wl-rise 9s ease-in-out infinite}
+@keyframes wl-rise{50%{transform:translate(-10px,-18px)}}
+.welcome .wrap{position:relative;width:100%;padding-block:clamp(28px,5vh,64px)}
+.welcome__top{display:flex;align-items:center;gap:clamp(16px,3vw,28px);margin-bottom:clamp(20px,4vh,44px)}
+.welcome__logo{position:relative;width:clamp(84px,11vw,124px);aspect-ratio:1;display:grid;place-items:center;flex:none}
+.welcome__logo svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.welcome__logo circle{fill:none;stroke:#7ED957;stroke-width:3;stroke-linecap:round;stroke-dasharray:540;stroke-dashoffset:540;animation:intro-draw 1.1s cubic-bezier(.6,.1,.3,1) .1s forwards}
+.welcome__logo img{width:68%;height:auto;clip-path:inset(0 100% 0 0);animation:intro-wipe .8s cubic-bezier(.6,.1,.3,1) .4s forwards}
+.welcome__eyebrow{display:block;font-size:var(--t-xs);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7ED957;margin-bottom:8px}
+.welcome__title{margin:0;font-size:clamp(2rem,4.6vw,3.6rem);line-height:1.02;letter-spacing:-.025em;font-weight:700;color:#fff}
+.welcome__q{margin:0 0 18px;font-size:var(--t-lg);color:#C9DCC3}
+.welcome__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.site a.wtile{display:flex;gap:16px;align-items:flex-start;padding:clamp(16px,2.2vw,24px);text-decoration:none;color:#E9F3E4;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-top:3px solid #7ED957;
+  transition:transform .25s ease,background .25s ease,border-color .25s ease;opacity:0;transform:translateY(16px);animation:intro-up .5s ease forwards;animation-delay:calc(.55s + var(--i) * .08s)}
+.site a.wtile:hover,.site a.wtile:focus-visible{background:rgba(126,217,87,.16);border-color:rgba(126,217,87,.6);transform:translateY(-4px)}
+.wtile .wi{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(126,217,87,.18);color:#7ED957;flex:none}
+.wtile .wi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wtile b{display:block;font-size:var(--t-lg);color:#fff;line-height:1.2}
+.wtile small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9FC793;margin-bottom:4px}
+.wtile span.d{display:block;font-size:var(--t-sm);color:#C9DCC3;margin-top:4px;line-height:1.4}
+.wtile .ga{margin-left:auto;align-self:center;font-weight:700;color:#7ED957;transition:transform .2s}
+.wtile:hover .ga{transform:translateX(4px)}
+.welcome__foot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;margin-top:clamp(18px,3.5vh,36px)}
+.welcome__foot p{margin:0;color:#9FC793;font-size:var(--t-sm)}
+.site a.wscroll{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700}
+.wscroll i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid #7ED957;font-style:normal;color:#7ED957;animation:wl-bob 1.8s ease-in-out infinite}
+@keyframes wl-bob{50%{transform:translateY(6px)}}
+@media (max-width:980px){.welcome__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.welcome__grid{grid-template-columns:minmax(0,1fr);gap:10px}.site a.wtile{padding:14px}.wtile span.d{display:none}.wtile .wi{width:40px;height:40px}.welcome__top{align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){
+  .welcome__logo circle{animation:none;stroke-dashoffset:0}.welcome__logo img{animation:none;clip-path:none}
+  .site a.wtile{animation:none;opacity:1;transform:none}.welcome__arrows,.wscroll i{animation:none}
+}
