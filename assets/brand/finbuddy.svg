@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="RB FinBuddy">
+  <defs>
+    <clipPath id="c"><circle cx="60" cy="60" r="60"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF3EC"/><stop offset="1" stop-color="#D8E4D4"/></linearGradient>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="120" height="120" fill="url(#bg)"/>
+    <g transform="translate(-9 -3) scale(1.15)">
+    <!-- suit -->
+    <path d="M10 120c1-22 16-33 32-36l18 6 18-6c16 3 31 14 32 36z" fill="#1E2A3A"/>
+    <!-- shirt and tie -->
+    <path d="M47 84l13 6 13-6 3 6-16 26-16-26z" fill="#F4F6F8"/>
+    <path d="M57.5 91h5l1.5 4-2 3 3 18h-11l3-18-2-3z" fill="#1F5C36"/>
+    <!-- lapels -->
+    <path d="M42 84l5 0 13 30-6 6-14-28z" fill="#263447"/><path d="M78 84l-5 0-13 30 6 6 14-28z" fill="#263447"/>
+    <circle cx="83" cy="99" r="1.8" fill="#7ED957"/>
+    <!-- neck -->
+    <path d="M52 70h16v14l-8 6-8-6z" fill="#C98E66"/>
+    <path d="M52 76q8 5 16 0v-4h-16z" fill="#B57C56" opacity=".55"/>
+    <!-- ears -->
+    <ellipse cx="38.5" cy="52" rx="4" ry="6.5" fill="#C98E66"/><ellipse cx="81.5" cy="52" rx="4" ry="6.5" fill="#C98E66"/>
+    <!-- face -->
+    <path d="M40 46c0-15 9-24 20-24s20 9 20 24c0 17-9 29-20 29s-20-12-20-29z" fill="#D9A07A"/>
+    <!-- hair: short, neat, greying at the sides -->
+    <path d="M39 49c-2-18 8-30 22-30 13 0 22 9 21 26l-2 5c-1-9-3-14-6-16-8 1-21 0-29-4-3 4-5 10-5 19z" fill="#3A3634"/>
+    <path d="M39.5 46c0-3 .5-6 1.5-8l1 10zM80.5 46c0-3-.5-6-1.5-8l-1 10z" fill="#8E8A86"/>
+    <path d="M47 24c7-3 18-3 25 1-8-1-17-1-25-1z" fill="#56514D"/>
+    <!-- brows -->
+    <path d="M45 43.5q5-2 10 0M65 43.5q5-2 10 0" stroke="#3A3634" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <!-- glasses: thin frames -->
+    <g fill="none" stroke="#2A2A2A" stroke-width="1.4">
+      <rect x="43.5" y="46" width="13.5" height="9.5" rx="3"/><rect x="63" y="46" width="13.5" height="9.5" rx="3"/>
+      <path d="M57 49.5q3-1.5 6 0M43.5 49l-4-1M76.5 49l4-1"/>
+    </g>
+    <!-- eyes -->
+    <ellipse cx="50.3" cy="51" rx="1.8" ry="1.6" fill="#2A2420"/><ellipse cx="69.7" cy="51" rx="1.8" ry="1.6" fill="#2A2420"/>
+    <!-- nose -->
+    <path d="M60 53v8.5q-1.5 1-3 .3" stroke="#B57C56" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <!-- calm closed smile -->
+    <path d="M53 66q7 4.5 14 0" stroke="#8A4E3A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  </g>
+  </g>
+</svg>
