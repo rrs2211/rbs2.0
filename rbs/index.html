@@ -719,6 +719,372 @@ function fbDel(p){if(_isFile){_localDel(p);return Promise.resolve();}setSyncing(
 // fbSetRaw: like fbSet but throws on error — use where the caller needs to catch failures
 function fbSetRaw(p,v){if(_isFile){_localSet(p,v);return Promise.resolve();}return db.ref(p).set(v);}
 function fbUpdRaw(p,v){if(_isFile){_localUpd(p,v);return Promise.resolve();}return db.ref(p).update(v);}
+
+// ═══════════════════════════════════════
+//  ORG-WIDE AUDIT LOG (Super Admin)
+//  Every write made through fbSet / fbUpd / fbDel is compared against the
+//  current in-memory record and turned into readable entries under
+//  /audit_log/{pushId}: who, when (server time), what changed.
+// ═══════════════════════════════════════
+const AUDIT_PATH='audit_log';
+// Paths that are system noise or private conversation — never logged
+const AUDIT_SKIP_COLS=['audit_log','notifications','notif_log','active_timers','chat_messages','chat_rooms','batch_logs'];
+// Fields ignored when diffing (bookkeeping, timer ticks, per-task history copy)
+const AUDIT_IGNORE_FIELDS=['changeLog','seconds','lastLoginAt','lastSeen','updatedAt','_ts','dueDateChanges'];
+// Fields whose values must never be written to the log
+const AUDIT_SECRET_RE=/pin|pass|hash|token|secret|apikey|api_key|privatekey|key$/i;
+const AUDIT_SETTINGS_COLS=['admin_settings','emailjs_config','ai_config','whatsapp_config','r2_config','email_templates'];
+const AUDIT_COL_LABEL={tasks:'Task',users:'User',clients:'Client',depts:'Department',subdepts:'Sub-department',statuses:'Status list',
+  leaves:'Leave',certificates:'Certificate',time_entries:'Time entry',recurring_tasks:'Recurring task',task_templates:'Task template',
+  firms:'Firm',ca_firms:'CA firm',reminders:'Reminder',invoices:'Invoice',comments:'Comment',workflow_rules:'Workflow rule',
+  task_deps:'Task dependency',task_attachments:'Attachment',client_activations:'Client portal access'};
+const AUDIT_GROUPS=[
+  {id:'created',label:'Task created',color:'var(--green,#16a34a)',icon:'✚'},
+  {id:'assignee',label:'Assignee changed',color:'var(--blue,#2563eb)',icon:'👤'},
+  {id:'dates',label:'Date changed',color:'var(--teal,#0d9488)',icon:'📅'},
+  {id:'extension',label:'Extensions',color:'var(--amber,#d97706)',icon:'⏩'},
+  {id:'approval',label:'Approvals',color:'var(--purple,#7c3aed)',icon:'✓'},
+  {id:'status',label:'Status changed',color:'var(--accent)',icon:'⟳'},
+  {id:'edit',label:'Task edited',color:'var(--text2)',icon:'📝'},
+  {id:'deleted',label:'Deleted',color:'var(--red,#dc2626)',icon:'🗑'},
+  {id:'work',label:'Comments & time',color:'var(--text2)',icon:'💬'},
+  {id:'leave',label:'Leaves',color:'var(--teal,#0d9488)',icon:'🌴'},
+  {id:'access',label:'Users & access',color:'var(--purple,#7c3aed)',icon:'🔐'},
+  {id:'masters',label:'Clients & masters',color:'var(--text2)',icon:'🗂'},
+  {id:'settings',label:'Settings',color:'var(--amber,#d97706)',icon:'⚙'},
+  {id:'session',label:'Login / logout',color:'var(--text3)',icon:'⎋'},
+];
+function auditGroup(id){return AUDIT_GROUPS.find(g=>g.id===id)||{id,label:id,color:'var(--text3)',icon:'•'};}
+
+function _auditColArr(col){
+  try{
+    switch(col){
+      case 'tasks':return TASKS;case 'users':return USERS;case 'clients':return CLIENTS;case 'depts':return DEPTS;
+      case 'subdepts':return SUBDEPTS;case 'leaves':return LEAVES;case 'certificates':return CERTIFICATES;
+      case 'time_entries':return TIME_ENTRIES;case 'recurring_tasks':return RECURRING;case 'task_templates':return TASK_TEMPLATES;
+      case 'firms':return FIRMS;case 'ca_firms':return CA_FIRMS;case 'reminders':return REMINDERS;
+      case 'invoices':return window.INVOICES||[];case 'workflow_rules':return (typeof WORKFLOW_RULES!=='undefined'?WORKFLOW_RULES:[]);
+    }
+  }catch(_){}
+  return null;
+}
+function _auditFind(col,id){
+  const arr=_auditColArr(col);
+  if(Array.isArray(arr)) return arr.find(x=>x&&String(x.id)===String(id))||null;
+  if(col==='statuses'&&typeof STATUSES==='object') return STATUSES[id]||null;
+  return null;
+}
+function _auditWalk(obj,path){
+  if(!path) return obj;
+  return path.split('/').filter(Boolean).reduce((o,k)=>(o==null?undefined:o[k]),obj);
+}
+function _auditSame(a,b){
+  const n=v=>(v===undefined||v===''||(Array.isArray(v)&&!v.length))?null:v;
+  try{return JSON.stringify(n(a))===JSON.stringify(n(b));}catch(_){return false;}
+}
+function _auditUName(id){const u=getUser(id);return u?u.name:(id||'—');}
+function _auditUNames(ids){return (ids||[]).map(_auditUName).join(', ')||'—';}
+function _auditAssignees(t){if(!t)return[];return Array.isArray(t.assignees)?t.assignees.filter(Boolean):(t.assigneeId?[t.assigneeId]:[]);}
+function _auditD(d){if(!d)return'(none)';try{return /^\d{4}-\d{2}-\d{2}$/.test(d)?fmtDateFull(d):String(d);}catch(_){return String(d);}}
+function _auditLabel(col,rec){
+  if(!rec) return '';
+  if(col==='leaves'){return _auditUName(rec.userId)+(rec.type?' · '+rec.type:'')+(rec.from||rec.startDate?' · '+(rec.from||rec.startDate):'');}
+  if(col==='time_entries'){const t=TASKS.find(x=>x.id===rec.taskId);return (t?t.title:'')+' · '+_auditUName(rec.userId);}
+  return rec.title||rec.name||rec.label||rec.subject||rec.id||'';
+}
+function _auditShort(v){
+  if(v==null||v==='') return '(blank)';
+  if(typeof v==='boolean') return v?'Yes':'No';
+  if(typeof v==='object'){
+    if(Array.isArray(v)) return v.length+' item'+(v.length===1?'':'s');
+    return '(updated)';
+  }
+  const s=String(v);return s.length>80?s.slice(0,77)+'…':s;
+}
+
+function auditWrite(e){
+  try{
+    if(typeof _isFile!=='undefined'&&_isFile) return;
+    if(!currentUser||!currentUser.id||typeof db==='undefined') return;
+    const entry={
+      ts:firebase.database.ServerValue.TIMESTAMP,
+      cts:Date.now(),
+      uid:currentUser.id,uname:currentUser.name||'',role:currentUser.role||'',
+      grp:e.grp||'edit',act:e.act||'',col:e.col||'',rid:e.rid||'',title:(e.title||'').toString().slice(0,200),
+      msg:(e.msg||'').toString().slice(0,1000)
+    };
+    if(e.taskId) entry.taskId=e.taskId;
+    db.ref(AUDIT_PATH).push(entry).catch(function(err){console.warn('[Audit] write failed',err&&err.code);});
+  }catch(err){console.warn('[Audit]',err);}
+}
+
+// Turn a task diff into one or more readable entries
+function _auditTaskEntries(id,oldT,changes,title){
+  const out=[];const has=k=>Object.prototype.hasOwnProperty.call(changes,k);
+  const base={col:'tasks',rid:id,taskId:id,title};
+  const used=new Set();
+  // Assignees
+  if(has('assignees')||has('assigneeId')){
+    const before=_auditAssignees(oldT);
+    const after=has('assignees')?(Array.isArray(changes.assignees)?changes.assignees.filter(Boolean):[]):(changes.assigneeId?[changes.assigneeId]:[]);
+    const added=after.filter(x=>!before.includes(x)),removed=before.filter(x=>!after.includes(x));
+    if(added.length||removed.length){
+      out.push({...base,grp:'assignee',act:'Assignee changed',
+        msg:(added.length?'Added: '+_auditUNames(added):'')+(added.length&&removed.length?' · ':'')+(removed.length?'Removed: '+_auditUNames(removed):'')+' (now: '+_auditUNames(after)+')'});
+    }
+    used.add('assignees');used.add('assigneeId');
+  }
+  // Date extension request lifecycle
+  const histGrew=has('extensionHistory')&&Array.isArray(changes.extensionHistory)&&changes.extensionHistory.length>((oldT&&Array.isArray(oldT.extensionHistory))?oldT.extensionHistory.length:0);
+  if(has('dateExtensionRequest')){
+    const r=changes.dateExtensionRequest,o=oldT&&oldT.dateExtensionRequest;
+    if(r&&r.status==='pending'&&(!o||o.status!=='pending'||o.requestedDate!==r.requestedDate)){
+      out.push({...base,grp:'extension',act:'Extension requested',
+        msg:'Due date '+_auditD(oldT&&oldT.dueDate)+' → '+_auditD(r.requestedDate)+(r.reason?' · Reason: '+r.reason:'')});
+    }else if(r&&r.status==='rejected'&&(!o||o.status!=='rejected')){
+      out.push({...base,grp:'extension',act:'Extension rejected',
+        msg:'Requested '+_auditD(r.requestedDate)+(r.requestedBy?' by '+_auditUName(r.requestedBy):'')+' · Due date stays '+_auditD(oldT&&oldT.dueDate)});
+    }else if(!r&&o&&o.status==='pending'){
+      out.push({...base,grp:'extension',act:'Extension request withdrawn',msg:'Requested '+_auditD(o.requestedDate)});
+    }
+    used.add('dateExtensionRequest');
+  }
+  // Due date
+  if(has('dueDate')){
+    const from=oldT&&oldT.dueDate,to=changes.dueDate;
+    if(!_auditSame(from,to)){
+      const r=changes.dateExtensionRequest||(oldT&&oldT.dateExtensionRequest);
+      if(histGrew||(has('dateExtensionRequest')&&r&&r.status==='approved')){
+        let days='';try{days=dateDiffDays(from||today(),to);}catch(_){}
+        out.push({...base,grp:'extension',act:'Extension approved',
+          msg:'Due date '+_auditD(from)+' → '+_auditD(to)+(days!==''?' (+'+days+' days)':'')
+            +(r&&r.requestedBy&&r.requestedBy!==currentUser.id?' · requested by '+_auditUName(r.requestedBy):'')
+            +(r&&r.reason?' · Reason: '+r.reason:'')});
+      }else{
+        out.push({...base,grp:'dates',act:'Due date changed',msg:_auditD(from)+' → '+_auditD(to)});
+      }
+    }
+    used.add('dueDate');used.add('extensionHistory');
+  }
+  used.add('extensionHistory');
+  if(has('startDate')){
+    if(!_auditSame(oldT&&oldT.startDate,changes.startDate)) out.push({...base,grp:'dates',act:'Start date changed',msg:_auditD(oldT&&oldT.startDate)+' → '+_auditD(changes.startDate)});
+    used.add('startDate');
+  }
+  // Time-budget extension
+  if(has('timeExtensionRequest')){
+    const r=changes.timeExtensionRequest,o=oldT&&oldT.timeExtensionRequest;
+    if(r&&r.status==='pending'&&(!o||o.status!=='pending')) out.push({...base,grp:'extension',act:'Time extension requested',msg:(r.reason?'Reason: '+r.reason:'')+(r.budget?' · Logged '+fmtSec(r.totalLogged||0)+' of '+fmtSec(r.budget)+' budget':'')});
+    else if(r&&r.status==='approved'&&(!o||o.status!=='approved')) out.push({...base,grp:'extension',act:'Time extension approved',msg:o&&o.requestedBy?'Requested by '+_auditUName(o.requestedBy):''});
+    else if(r&&r.status==='rejected'&&(!o||o.status!=='rejected')) out.push({...base,grp:'extension',act:'Time extension rejected',msg:o&&o.requestedBy?'Requested by '+_auditUName(o.requestedBy):''});
+    used.add('timeExtensionRequest');
+  }
+  if(has('budgetSeconds')){
+    if(!_auditSame(oldT&&oldT.budgetSeconds,changes.budgetSeconds)){
+      let f='',t2='';try{f=oldT&&oldT.budgetSeconds?fmtSec(oldT.budgetSeconds):'(none)';t2=changes.budgetSeconds?fmtSec(changes.budgetSeconds):'(none)';}catch(_){}
+      out.push({...base,grp:'extension',act:'Time budget changed',msg:f+' → '+t2});
+    }
+    used.add('budgetSeconds');
+  }
+  // Approval
+  let rejectedNow=false;
+  if(has('approvalStatus')){
+    const from=oldT&&oldT.approvalStatus,to=changes.approvalStatus;
+    if(!_auditSame(from,to)){
+      const map={pending:'Sent for approval',approved:'Task approved',rejected:'Task rejected',none:'Approval reset'};
+      if(to==='rejected')rejectedNow=true;
+      out.push({...base,grp:'approval',act:map[to]||('Approval: '+to),msg:'Approval '+(from||'none')+' → '+(to||'none')});
+    }
+    used.add('approvalStatus');['rejectedAt','rejectedBy','approvedAt','approvedBy'].forEach(k=>used.add(k));
+  }
+  // Status
+  if(has('status')){
+    const from=oldT&&oldT.status,to=changes.status;
+    if(!_auditSame(from,to)&&!(rejectedNow&&to==='Rejected')) out.push({...base,grp:'status',act:'Status changed',msg:(from||'(none)')+' → '+(to||'(none)')});
+    used.add('status');['completedAt','completedBy','startedAt'].forEach(k=>used.add(k));
+  }
+  // Everything else = edit
+  const labels={title:'Title',priority:'Priority',deptId:'Department',subDeptId:'Sub-dept',clientId:'Client',firmId:'Firm',notes:'Notes',
+    checklist:'Checklist',udins:'UDINs',udinNotRequired:'UDIN not required',billingStatus:'Billing status',billingAmount:'Billing amount',
+    billingPaid:'Billing paid',isCertificate:'Certificate flag',private:'Private',unit:'Unit',batchMode:'Batch mode',comments:'Comments'};
+  const rest=Object.keys(changes).filter(k=>!used.has(k.split('/')[0])&&!AUDIT_IGNORE_FIELDS.includes(k.split('/')[0]));
+  const parts=[];const seen=new Set();
+  rest.forEach(k=>{
+    const top=k.split('/')[0];if(seen.has(top))return;seen.add(top);
+    const o=_auditWalk(oldT,top),n=k.includes('/')?'(updated)':changes[k];
+    if(k.indexOf('/')<0&&_auditSame(o,n))return;
+    const lbl=labels[top]||top;
+    if(top==='clientId') parts.push(lbl+': '+((CLIENTS.find(c=>c.id===o)||{}).name||_auditShort(o))+' → '+((CLIENTS.find(c=>c.id===n)||{}).name||_auditShort(n)));
+    else if(top==='deptId') parts.push(lbl+': '+((DEPTS.find(d=>d.id===o)||{}).name||_auditShort(o))+' → '+((DEPTS.find(d=>d.id===n)||{}).name||_auditShort(n)));
+    else if(top==='checklist'&&Array.isArray(n)&&Array.isArray(o)){
+      const od=o.filter(x=>x&&x.done).length,nd=n.filter(x=>x&&x.done).length;
+      parts.push('Checklist: '+(n.length!==o.length?o.length+' → '+n.length+' items':nd+'/'+n.length+' done'));
+    }
+    else if(AUDIT_SECRET_RE.test(top)) parts.push(lbl+' changed');
+    else if(typeof n==='object'&&n!==null||typeof o==='object'&&o!==null) parts.push(lbl+' updated');
+    else parts.push(lbl+': '+_auditShort(o)+' → '+_auditShort(n));
+  });
+  if(parts.length) out.push({...base,grp:'edit',act:'Task edited',msg:parts.join(' · ')});
+  return out;
+}
+
+function _auditGenericChanges(col,oldRec,changes){
+  const parts=[];const seen=new Set();
+  Object.keys(changes).forEach(k=>{
+    const top=k.split('/')[0];if(seen.has(top)||AUDIT_IGNORE_FIELDS.includes(top))return;seen.add(top);
+    const o=_auditWalk(oldRec,k),n=changes[k];
+    if(_auditSame(o,n))return;
+    if(/pin|pass/i.test(top)) parts.push(n?'PIN / password changed':'PIN / password cleared');
+    else if(top==='photoUrl') parts.push('Profile photo changed');
+    else if(AUDIT_SECRET_RE.test(top)||AUDIT_SETTINGS_COLS.includes(col)) parts.push(top+' changed');
+    else if(top==='role') parts.push('Role: '+_auditShort(o)+' → '+_auditShort(n));
+    else if(top==='active') parts.push(n===false?'Deactivated':'Activated');
+    else if((typeof n==='object'&&n!==null)||(typeof o==='object'&&o!==null)) parts.push(k+' updated');
+    else parts.push(k+': '+_auditShort(o)+' → '+_auditShort(n));
+  });
+  return parts;
+}
+
+// Core: called BEFORE each write, while in-memory state still holds the old values
+function auditCapture(op,path,val){
+  try{
+    if(typeof _isFile!=='undefined'&&_isFile) return;
+    if(!currentUser||!path) return;
+    const segs=String(path).split('/').filter(Boolean);
+    const col=segs[0];
+    if(!col||AUDIT_SKIP_COLS.includes(col)) return;
+    const colLbl=AUDIT_COL_LABEL[col]||col;
+
+    // Settings-type nodes: log keys only, never values
+    if(AUDIT_SETTINGS_COLS.includes(col)){
+      const keys=op==='del'?[]:(val&&typeof val==='object'?Object.keys(val):[]);
+      auditWrite({grp:'settings',act:'Settings changed',col,title:col.replace(/_/g,' '),msg:(segs.length>1?segs.slice(1).join('/')+' ':'')+(keys.length?'Fields: '+keys.slice(0,15).join(', '):(op==='del'?'Removed':'Updated'))});
+      return;
+    }
+    // Comments: comments/{taskId}/{commentId}
+    if(col==='comments'){
+      const taskId=segs[1];const t=TASKS.find(x=>x.id===taskId);
+      if(segs.length>=3){
+        if(op==='del') auditWrite({grp:'work',act:'Comment deleted',col,rid:segs[2],taskId,title:t?t.title:taskId,msg:''});
+        else if(op==='set'&&val&&val.text){
+          const existed=COMMENTS&&COMMENTS[taskId]&&COMMENTS[taskId][segs[2]];
+          auditWrite({grp:'work',act:existed?'Comment edited':'Comment added',col,rid:segs[2],taskId,title:t?t.title:taskId,msg:_auditShort(val.text)});
+        }
+      }
+      return;
+    }
+    // Whole-collection replace (imports / seeding)
+    if(segs.length===1){
+      if(op==='del') auditWrite({grp:col==='tasks'?'deleted':'masters',act:colLbl+' list cleared',col,title:colLbl,msg:''});
+      else if(op==='set'){const n=val&&typeof val==='object'?Object.keys(val).length:0;auditWrite({grp:col==='tasks'?'edit':'masters',act:colLbl+' list replaced',col,title:colLbl,msg:n+' record(s) written (bulk import / restore)'});}
+      else if(op==='upd'&&val&&typeof val==='object'){
+        // multi-record update like fbUpd('tasks',{'id1/status':'Done',...}) → split per record
+        const byRec={};Object.keys(val).forEach(k=>{const p=k.split('/');const rid=p.shift();(byRec[rid]=byRec[rid]||{})[p.join('/')||'_self']=val[k];});
+        Object.keys(byRec).forEach(rid=>{const ch=byRec[rid];if(ch._self!==undefined){auditCapture('set',col+'/'+rid,ch._self);delete ch._self;}if(Object.keys(ch).length)auditCapture('upd',col+'/'+rid,ch);});
+      }
+      return;
+    }
+
+    const rid=segs[1];const sub=segs.slice(2).join('/');
+    const oldRec=_auditFind(col,rid);
+    const label=_auditLabel(col,oldRec)||(val&&typeof val==='object'&&!sub?_auditLabel(col,val):'')||rid;
+
+    // Build change map relative to the record
+    let changes=null,created=false,deleted=false;
+    if(op==='del'){
+      if(!sub) deleted=true; else changes={[sub]:null};
+    }else if(op==='set'){
+      if(!sub){
+        if(!oldRec) created=true;
+        else{changes={};const keys=new Set([...Object.keys(oldRec||{}),...Object.keys(val||{})]);keys.forEach(k=>{if(!_auditSame(oldRec[k],val?val[k]:null))changes[k]=val?val[k]:null;});}
+      }else changes={[sub]:val};
+    }else{ // upd
+      changes={};Object.keys(val||{}).forEach(k=>{changes[sub?sub+'/'+k:k]=val[k];});
+    }
+
+    if(col==='tasks'){
+      if(created){
+        const t=val||{};
+        let d='Assignees: '+_auditUNames(_auditAssignees(t));
+        if(t.dueDate) d+=' · Due: '+_auditD(t.dueDate);
+        if(t.clientId){const c=CLIENTS.find(x=>x.id===t.clientId);if(c)d+=' · Client: '+c.name;}
+        if(t.deptId){const dp=DEPTS.find(x=>x.id===t.deptId);if(dp)d+=' · '+dp.name;}
+        if(t.recurringId) d+=' · (from recurring)';
+        auditWrite({grp:'created',act:'Task created',col,rid,taskId:rid,title:t.title||rid,msg:d});
+        return;
+      }
+      if(deleted){
+        auditWrite({grp:'deleted',act:'Task deleted',col,rid,taskId:rid,title:label,
+          msg:oldRec?('Status: '+(oldRec.status||'—')+' · Assignees: '+_auditUNames(_auditAssignees(oldRec))+(oldRec.dueDate?' · Due: '+_auditD(oldRec.dueDate):'')):''});
+        return;
+      }
+      // normalise nested keys like "assignees/0" to the top-level field
+      const flat={};Object.keys(changes).forEach(k=>{const top=k.split('/')[0];
+        if(k.includes('/')&&['assignees','dateExtensionRequest','timeExtensionRequest','extensionHistory'].includes(top)){
+          const copy=JSON.parse(JSON.stringify(oldRec&&oldRec[top]!=null?oldRec[top]:(top==='assignees'?[]:{})));
+          const p=k.split('/').slice(1);let o=copy;for(let i=0;i<p.length-1;i++){o[p[i]]=o[p[i]]||{};o=o[p[i]];}
+          if(changes[k]===null)delete o[p[p.length-1]];else o[p[p.length-1]]=changes[k];
+          flat[top]=Array.isArray(copy)?copy.filter(x=>x!=null):copy;
+        }else flat[k]=changes[k];});
+      _auditTaskEntries(rid,oldRec,flat,label).forEach(auditWrite);
+      return;
+    }
+
+    // ── Other collections ──
+    let grp='masters';
+    if(col==='users'||col==='client_activations') grp='access';
+    else if(col==='leaves') grp='leave';
+    else if(col==='time_entries') grp='work';
+    else if(col==='workflow_rules') grp='settings';
+
+    if(created){
+      let msg='';
+      if(col==='time_entries'){try{msg=fmtSec(val.seconds||0)+(val.date?' on '+_auditD(val.date):'')+(val.note?' · '+_auditShort(val.note):'');}catch(_){}}
+      else if(col==='users') msg='Role: '+(val.role||'—')+(val.email?' · '+val.email:'');
+      else if(col==='leaves') msg=(val.type||'')+' '+(val.from||val.startDate||'')+(val.to||val.endDate?' → '+(val.to||val.endDate):'')+(val.reason?' · '+_auditShort(val.reason):'');
+      const lbl2=col==='time_entries'?_auditLabel(col,val):label;
+      auditWrite({grp,act:(col==='time_entries'?'Time logged':colLbl+' created'),col,rid,taskId:val&&val.taskId,title:lbl2,msg});
+      return;
+    }
+    if(deleted){
+      auditWrite({grp:col==='time_entries'?'work':'deleted',act:colLbl+' deleted',col,rid,taskId:oldRec&&oldRec.taskId,title:label,msg:''});
+      return;
+    }
+    if(!changes) return;
+    // Leave decisions get their own wording
+    if(col==='leaves'&&changes.status&&!_auditSame(oldRec&&oldRec.status,changes.status)){
+      const st=changes.status;
+      auditWrite({grp:'leave',act:st==='approved'?'Leave approved':st==='rejected'?'Leave rejected':('Leave '+st),col,rid,title:label,
+        msg:(changes.managerNote?'Note: '+_auditShort(changes.managerNote):'')});
+      return;
+    }
+    if(col==='users'&&Object.keys(changes).length===1&&changes.pendingPasswordReset!==undefined){
+      if(changes.pendingPasswordReset) auditWrite({grp:'access',act:'Password reset issued',col,rid,title:label,msg:''});
+      return;
+    }
+    const parts=_auditGenericChanges(col,oldRec,changes);
+    if(!parts.length) return;
+    auditWrite({grp,act:colLbl+' updated',col,rid,taskId:oldRec&&oldRec.taskId,title:label,msg:parts.join(' · ')});
+  }catch(err){console.warn('[Audit] capture error',err);}
+}
+
+// Wrap the write helpers so every write is captured
+(function(){
+  const _s=fbSet,_u=fbUpd,_d=fbDel,_sr=fbSetRaw,_ur=fbUpdRaw;
+  fbSet=function(p,v){auditCapture('set',p,v);return _s(p,v);};
+  fbUpd=function(p,v){auditCapture('upd',p,v);return _u(p,v);};
+  fbDel=function(p){auditCapture('del',p);return _d(p);};
+  fbSetRaw=function(p,v){auditCapture('set',p,v);return _sr(p,v);};
+  fbUpdRaw=function(p,v){auditCapture('upd',p,v);return _ur(p,v);};
+})();
+// For writes made with db.ref().update({...multi-path...})
+function auditMultiPath(updates){
+  try{
+    const byRec={};
+    Object.keys(updates||{}).forEach(k=>{const p=k.split('/').filter(Boolean);if(p.length<2)return;const rec=p[0]+'/'+p[1];(byRec[rec]=byRec[rec]||{})[p.slice(2).join('/')]=updates[k];});
+    Object.keys(byRec).forEach(rec=>{const ch=byRec[rec];if(ch['']!==undefined){auditCapture('set',rec,ch['']);delete ch[''];}if(Object.keys(ch).length)auditCapture('upd',rec,ch);});
+  }catch(_){}
+}
 function setSyncing(){syncStatus='syncing';updateSyncDot()}
 function setSyncOk(){syncStatus='ok';updateSyncDot()}
 function setSyncErr(){syncStatus='err';updateSyncDot()}
@@ -3752,6 +4118,7 @@ async function cpSubmitNewRequest(clientId){
     clientRequest:{requestedBy:currentUser.id,requestedByName:currentUser.name,requestedAt:today(),status:'pending'}
   };
   try{
+    auditCapture('set','tasks/'+taskId,task);
     await db.ref('tasks/'+taskId).set(task);
     // Notify all admins
     const admins=USERS.filter(u=>u.role==='superadmin'||u.role==='admin');
@@ -4926,6 +5293,7 @@ async function saveWorkflowRule(){
   // Try Firebase first (works when authenticated + online)
   var savedToFirebase=false;
   try{
+    auditCapture('set','workflow_rules/'+id,rule);
     await db.ref('workflow_rules/'+id).set(rule);
     savedToFirebase=true;
     toast('✓ Rule saved: '+name);
@@ -4946,6 +5314,7 @@ async function saveWorkflowRule(){
   closeModal();render();
 }
 async function toggleWorkflowRule(id,active){
+  auditCapture('set','workflow_rules/'+id+'/active',active);
   try{await db.ref('workflow_rules/'+id+'/active').set(active);}catch(e){console.warn('Firebase toggle failed:',e);}
   const r=WORKFLOW_RULES.find(x=>x.id===id);if(r)r.active=active;
   // Persist to localStorage
@@ -4954,6 +5323,7 @@ async function toggleWorkflowRule(id,active){
 }
 async function deleteWorkflowRule(id){
   if(!confirm('Delete this rule?')) return;
+  auditCapture('del','workflow_rules/'+id);
   try{await db.ref('workflow_rules/'+id).remove();}catch(e){console.warn('Firebase delete failed:',e);}
   WORKFLOW_RULES=WORKFLOW_RULES.filter(function(r){return r.id!==id;});
   // Persist to localStorage
@@ -6560,6 +6930,7 @@ async function finishLogin(cred, realEmail){
   LS.set('currentUser',{id:currentUser.id,name:currentUser.name,role:currentUser.role,email:currentUser.email,deptId:currentUser.deptId,deptIds:currentUser.deptIds,firmId:currentUser.firmId,active:currentUser.active,billingEnabled:currentUser.billingEnabled,photoUrl:currentUser.photoUrl||null});
   // Record last login time
   db.ref('users/'+currentUser.id).update({lastLoginAt:new Date().toISOString()}).catch(function(){});
+  auditWrite({grp:'session',act:'Logged in',col:'users',rid:currentUser.id,title:currentUser.name,msg:(navigator.userAgent||'').slice(0,120)});
   loginEmail='';loginPassword='';loginError='';loginLoading=false;
   loginSelectedUser=null;
   Object.keys(loaded).forEach(k=>loaded[k]=false);
@@ -6681,6 +7052,8 @@ async function doEmailLogin(){
 async function attemptPinLogin(){ await doEmailLogin(); }
 
 function doLogout(){
+  if(currentUser)auditWrite({grp:'session',act:'Logged out',col:'users',rid:currentUser.id,title:currentUser.name,msg:''});
+  if(typeof auditDetach==='function')auditDetach();
   if(activeTimer)stopTimer();
   // Detach timer listener for this user
   if(currentUser?.id) db.ref('active_timers/'+currentUser.id).off('value');
@@ -6780,6 +7153,7 @@ function sideNavHTML(){
 
 
     {id:'ai',label:'Ask AI',icon:'<path d="M12 2a9 9 0 0 1 9 9c0 3.1-1.6 5.8-4 7.4V21l-5-2-5 2v-2.6A9 9 0 0 1 12 2z"/><circle cx="9" cy="11" r="1"/><circle cx="12" cy="11" r="1"/><circle cx="15" cy="11" r="1"/>',color:'var(--purple)'},
+    {id:'auditlog',label:'Audit Log',show:currentUser.role==='superadmin',icon:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="13" y2="14"/>',color:'var(--purple)'},
     {id:'settings',label:'Settings',icon:'<circle cx="12" cy="12" r="3"/>'},
   ];
   const nc=navCollapsed;
@@ -6818,6 +7192,110 @@ function bottomNavHTML(){return sideNavHTML()}
 // ═══════════════════════════════════════
 //  PAGE ROUTER
 // ═══════════════════════════════════════
+
+// ═══════════════════════════════════════
+//  AUDIT LOG PAGE (Super Admin only)
+// ═══════════════════════════════════════
+function _auditYMD(d){const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+window._auditUI=window._auditUI||{from:_auditYMD(new Date(Date.now()-6*864e5)),to:_auditYMD(new Date()),user:'',grp:'',q:'',limit:2000,
+  rows:[],loading:false,key:'',ref:null,error:''};
+function auditAttach(){
+  const a=window._auditUI;
+  if(currentUser?.role!=='superadmin') return;
+  const fromMs=new Date(a.from+'T00:00:00').getTime(),toMs=new Date(a.to+'T23:59:59').getTime();
+  const key=fromMs+'|'+toMs+'|'+a.limit;
+  if(a.key===key&&a.ref) return;
+  if(a.ref){try{a.ref.off();}catch(_){}}
+  a.key=key;a.loading=true;a.error='';
+  a.ref=db.ref(AUDIT_PATH).orderByChild('ts').startAt(fromMs).endAt(toMs).limitToLast(a.limit);
+  a.ref.on('value',s=>{
+    const v=s.val()||{};
+    a.rows=Object.keys(v).map(k=>({id:k,...v[k]})).sort((x,y)=>(y.ts||y.cts||0)-(x.ts||x.cts||0));
+    a.loading=false;
+    if(curPage==='auditlog'&&!modalState)rerender();
+  },err=>{a.loading=false;a.error=err&&err.code==='PERMISSION_DENIED'?'Permission denied — add the audit_log rule in Firebase (see Settings note).':(err&&err.message||'Error');if(curPage==='auditlog')render();});
+}
+function auditDetach(){const a=window._auditUI;if(a.ref){try{a.ref.off();}catch(_){}}a.ref=null;a.key='';}
+function auditSet(k,v){const a=window._auditUI;a[k]=v;if(k==='from'||k==='to'||k==='limit'){auditDetach();}render();}
+function auditQuick(days){const a=window._auditUI;a.to=_auditYMD(new Date());a.from=_auditYMD(new Date(Date.now()-(days-1)*864e5));auditDetach();render();}
+function auditFiltered(){
+  const a=window._auditUI;const q=(a.q||'').toLowerCase().trim();
+  return a.rows.filter(r=>(!a.user||r.uid===a.user)&&(!a.grp||r.grp===a.grp)&&
+    (!q||((r.title||'')+' '+(r.msg||'')+' '+(r.act||'')+' '+(r.uname||'')).toLowerCase().includes(q)));
+}
+function _auditTime(r){const t=r.ts||r.cts;if(!t)return'';const d=new Date(t);
+  return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function auditExport(){
+  const rows=auditFiltered();
+  if(!rows.length){toast('Nothing to export');return;}
+  const data=rows.map(r=>({'Date & Time':_auditTime(r),'User':r.uname||_auditUName(r.uid),'Role':r.role||'','Category':auditGroup(r.grp).label,
+    'Action':r.act||'','Item':r.title||'','Details':r.msg||''}));
+  try{
+    const ws=XLSX.utils.json_to_sheet(data);ws['!cols']=[{wch:22},{wch:20},{wch:11},{wch:18},{wch:24},{wch:40},{wch:80}];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Audit Log');
+    XLSX.writeFile(wb,'TaskHub_Audit_Log_'+window._auditUI.from+'_to_'+window._auditUI.to+'.xlsx');
+  }catch(e){toast('Export failed: '+e.message);}
+}
+function auditLogPage(){
+  if(currentUser.role!=='superadmin') return '<div style="padding:3rem;text-align:center;color:var(--text3)">🔒 Audit Log is available to Super Admin only.</div>';
+  auditAttach();
+  const a=window._auditUI;const rows=auditFiltered();
+  const cnt=g=>a.rows.filter(r=>r.grp===g).length;
+  const users=[...USERS].sort((x,y)=>(x.name||'').localeCompare(y.name||''));
+  const statCard=(g,lbl)=>{const G=auditGroup(g);const n=cnt(g);const on=a.grp===g;
+    return `<div class="stat-card" style="cursor:pointer;${on?'border-color:'+G.color+';box-shadow:0 0 0 1px '+G.color:''}" onclick="auditSet('grp','${on?'':g}')"><div class="sc-label">${G.icon} ${lbl||G.label}</div><div class="sc-val" style="color:${n?G.color:'var(--text3)'}">${n}</div></div>`;};
+  const chip=(d,l)=>`<button class="btn btn-ghost btn-xs" onclick="auditQuick(${d})">${l}</button>`;
+  return `<div class="page-header">
+    <div><div class="page-title">🛡 Audit Log</div><div class="page-sub" style="margin-bottom:0">Every action across the organisation — who did it and when</div></div>
+    <button class="btn btn-ghost btn-sm" onclick="auditExport()">⬇ Export Excel</button>
+  </div>
+  <div class="mb-14" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px">
+    ${statCard('created')}${statCard('assignee')}${statCard('dates')}${statCard('extension')}${statCard('approval')}${statCard('status')}${statCard('deleted')}
+  </div>
+  <div class="filter-bar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
+    <label style="font-size:12px;color:var(--text3)">From</label>
+    <input type="date" class="form-input" style="width:auto;font-size:12px;padding:5px 8px" value="${a.from}" max="${a.to}" onchange="auditSet('from',this.value)"/>
+    <label style="font-size:12px;color:var(--text3)">To</label>
+    <input type="date" class="form-input" style="width:auto;font-size:12px;padding:5px 8px" value="${a.to}" min="${a.from}" onchange="auditSet('to',this.value)"/>
+    ${chip(1,'Today')}${chip(7,'7 days')}${chip(30,'30 days')}${chip(90,'90 days')}
+    <select class="form-select" style="width:auto;font-size:12px" onchange="auditSet('user',this.value)">
+      <option value="">All users</option>
+      ${users.map(u=>`<option value="${u.id}"${a.user===u.id?' selected':''}>${escHtml(u.name||u.id)}</option>`).join('')}
+    </select>
+    <select class="form-select" style="width:auto;font-size:12px" onchange="auditSet('grp',this.value)">
+      <option value="">All actions</option>
+      ${AUDIT_GROUPS.map(g=>`<option value="${g.id}"${a.grp===g.id?' selected':''}>${g.icon} ${g.label}</option>`).join('')}
+    </select>
+    <input class="form-input" id="audit-search-inp" style="flex:1;min-width:160px;max-width:260px;font-size:12px;padding:5px 10px" placeholder="Search task, client, details…"
+      value="${escHtml(a.q)}" onfocus="document.body.dataset.lastSearchFocus='audit-search-inp'" oninput="window._auditUI.q=this.value;render()"/>
+    ${(a.user||a.grp||a.q)?`<button class="btn btn-danger btn-sm" onclick="window._auditUI.user='';window._auditUI.grp='';window._auditUI.q='';render()">✕ Clear</button>`:''}
+  </div>
+  <div style="font-size:11px;color:var(--text3);margin-bottom:8px">
+    ${a.loading?'Loading…':`Showing ${rows.length} of ${a.rows.length} entries`}
+    ${a.rows.length>=a.limit?` · limit of ${a.limit} reached — <a href="#" onclick="event.preventDefault();auditSet('limit',${a.limit*3})">load more</a> or narrow the dates`:''}
+  </div>
+  ${a.error?`<div class="card" style="border-color:var(--red);color:var(--red);font-size:12px;margin-bottom:10px">${escHtml(a.error)}</div>`:''}
+  <div class="card" style="padding:0;overflow:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="text-align:left;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">
+        <th style="padding:9px 12px;white-space:nowrap">Date &amp; time</th><th style="padding:9px 12px">User</th><th style="padding:9px 12px">Action</th>
+        <th style="padding:9px 12px">Item</th><th style="padding:9px 12px">Details</th></tr></thead>
+      <tbody>
+      ${rows.length?rows.slice(0,1500).map(r=>{const G=auditGroup(r.grp);
+        const taskExists=r.taskId&&TASKS.some(t=>t.id===r.taskId);
+        return `<tr style="border-bottom:1px solid var(--border);vertical-align:top">
+          <td style="padding:8px 12px;white-space:nowrap;color:var(--text2);font-family:var(--mono);font-size:11px">${_auditTime(r)}</td>
+          <td style="padding:8px 12px;white-space:nowrap"><div style="font-weight:600">${escHtml(r.uname||_auditUName(r.uid))}</div><div style="font-size:10px;color:var(--text3)">${escHtml(r.role||'')}</div></td>
+          <td style="padding:8px 12px;white-space:nowrap"><span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;color:${G.color};border:1px solid ${G.color};background:transparent">${G.icon} ${escHtml(r.act||G.label)}</span></td>
+          <td style="padding:8px 12px;min-width:160px">${taskExists?`<a href="#" style="color:var(--accent);text-decoration:none" onclick="event.preventDefault();openModal('taskDetail',{id:'${r.taskId}'})">${escHtml(r.title||'')}</a>`:escHtml(r.title||'')}</td>
+          <td style="padding:8px 12px;color:var(--text2);min-width:240px">${escHtml(r.msg||'')}</td>
+        </tr>`;}).join(''):`<tr><td colspan="5" style="padding:3rem;text-align:center;color:var(--text3)">${a.loading?'Loading…':'No actions recorded for this period'}</td></tr>`}
+      </tbody>
+    </table>
+    ${rows.length>1500?`<div style="padding:10px 12px;font-size:11px;color:var(--text3)">Showing first 1,500 rows on screen — Export Excel includes all ${rows.length}.</div>`:''}
+  </div>`;
+}
+
 function pageHTML(){
   if(isClientUser()) return clientPortalPage();
   if(curPage==='home')return homePage();
@@ -6840,6 +7318,7 @@ function pageHTML(){
   if(curPage==='settings')return settingsPage();
   if(curPage==='workflow')return workflowRulesPageHTML();
   if(curPage==='ai')return aiPage();
+  if(curPage==='auditlog')return auditLogPage();
   return '';
 }
 
@@ -10595,7 +11074,7 @@ function taskDetailHTML(data){
   const checklist=Array.isArray(t.checklist)?t.checklist:[];
   const clDone=checklist.filter(c=>c.done).length;
   const cert=getCert(id, true); // strict: only show cert if explicitly linked to this task
-  const isAdminOrMgr=currentUser.role==='superadmin'||currentUser.role==='manager';
+  const isAdminOrMgr=currentUser.role==='superadmin'||currentUser.role==='admin'||currentUser.role==='manager';
   const udinLocked=cert&&cert.udin&&validateUDIN(cert.udin)&&!isAdminOrMgr; // employees cannot edit tasks with valid UDIN
   const changeLog=Array.isArray(t.changeLog)?t.changeLog:[];  return `${mHdr(t.title)}
   <!-- Status chips -->
@@ -11000,9 +11479,17 @@ async function saveTaskDates(id){
   toast('Dates saved ✓');
   if(newDue&&newDue!==t.dueDate) emailOnDueDateChange(t,t.dueDate,newDue).catch(function(){});
 }
+// Assignees can only be removed by Admin, Super Admin or Manager
+function canRemoveAssignees(){const r=currentUser&&currentUser.role;return r==='superadmin'||r==='admin'||r==='manager';}
+// Safe guard for any code path that writes a new assignee list: non-privileged users may only ADD, never remove
+function safeAssigneeList(existing,proposed){
+  if(canRemoveAssignees())return proposed;
+  return [...new Set([...(existing||[]),...(proposed||[])])];
+}
+if(typeof emailOnAssigneeChange!=='function'){window.emailOnAssigneeChange=async function(){};}
 async function saveTaskAssignees(id){
   const t=TASKS.find(x=>x.id===id);if(!t)return;
-  if(currentUser.role==='employee'){toast('Only managers/admins can reassign');return;}
+  if(!canRemoveAssignees()){toast('Only Admin, Super Admin or Manager can change assignees');return;}
   const cbs=[...document.querySelectorAll('.edit-assignee-cb:checked')];
   if(!cbs.length){toast('Select at least one assignee');return;}
   const newAssignees=cbs.map(el=>el.value);
@@ -11014,9 +11501,9 @@ async function saveTaskAssignees(id){
     showDesktopNotif('📋 '+t.title,'Assigned to you',id);
   });
   logChange(id,'reassigned','Assignees updated');toast('Assignees saved ✓');
-  var _oa2=t.assignees?[...t.assignees]:(t.assigneeId?[t.assigneeId]:[]);
+  var _oa2=oldAssignees;
   var _added2=newAssignees.filter(function(id){return !_oa2.includes(id);});
-  var _removed2=_oa2.filter(function(id){return !_newA.includes(id);});
+  var _removed2=_oa2.filter(function(id){return !newAssignees.includes(id);});
   if(_added2.length||_removed2.length) emailOnAssigneeChange(t,_added2,_removed2).catch(function(){});
 }
 async function saveTaskUDINOverride(id){
@@ -11345,6 +11832,7 @@ async function createClientUserSubmit(){
   const userRecord={id:userId,name,email,role:'client',active:true,clientId,
     createdAt:today(),createdBy:currentUser.id};
   try{
+    auditCapture('set','users/'+userId,userRecord);
     await db.ref('users/'+userId).set(userRecord);
     // Write client_activations so login works immediately
     var emailKey=btoa(email).replace(/[^a-zA-Z0-9]/g,'_');
@@ -11417,6 +11905,7 @@ async function deleteClientUser(userId){
   if(!confirm('Permanently delete portal account for '+u.name+' ('+u.email+')?\n\nThis removes their login access. Client records and tasks are not affected.')) return;
   if(!confirm('Are you sure? This cannot be undone.')) return;
   try{
+    auditCapture('del','users/'+userId);
     await db.ref('users/'+userId).remove();
     // Remove from client_activations too
     if(u.email){
@@ -11686,6 +12175,7 @@ async function deleteFirm(id){if(FIRMS.length<=1){toast('Cannot delete last firm
 async function setActiveFirm(id){
   // deactivate all, then activate this one
   const updates={};FIRMS.forEach(f=>{updates['firms/'+f.id+'/active']=f.id===id});
+  auditMultiPath(updates);
   await db.ref().update(updates);toast('Active firm updated');render();
 }
 
