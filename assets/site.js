@@ -71,16 +71,37 @@
   }
 
   // Book a call: embed the online booking page when one is set in config.js, else keep the request-a-call form.
+  // Calendly uses its official widget (inline calendar, and a pop-up for [data-book] buttons); other links use an iframe.
+  var burl = C.bookingUrl, isCal = /calendly\.com/.test(burl || '');
+  var withType = function (u, t) { return t && isCal ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'a1=' + encodeURIComponent(t) : u; };
+  if (burl && isCal && d.querySelector('[data-booking],[data-book]')) {
+    var cl = d.createElement('link'); cl.rel = 'stylesheet'; cl.href = 'https://assets.calendly.com/assets/external/widget.css'; d.head.appendChild(cl);
+    var cs = d.createElement('script'); cs.src = 'https://assets.calendly.com/assets/external/widget.js'; cs.async = true; d.head.appendChild(cs);
+  }
   Array.prototype.forEach.call(d.querySelectorAll('[data-booking]'), function (box) {
-    var url = C.bookingUrl, live = box.querySelector('.book__live'), alt = box.querySelector('form');
-    if (!url || !live) return;
-    var src = url;
-    if (/calendly\.com/.test(url)) src += (url.indexOf('?') < 0 ? '?' : '&') + 'embed_type=Inline&hide_gdpr_banner=1&embed_domain=' + encodeURIComponent(location.host);
-    var fr = d.createElement('iframe'); fr.src = src; fr.title = 'Book a call'; fr.loading = 'lazy';
+    var live = box.querySelector('.book__live'), alt = box.querySelector('form');
+    if (!burl || !live) return;
+    if (isCal) {
+      var w = d.createElement('div'); w.className = 'calendly-inline-widget';
+      w.setAttribute('data-url', burl + (burl.indexOf('?') < 0 ? '?' : '&') + 'hide_gdpr_banner=1');
+      w.style.cssText = 'min-width:280px;height:700px';
+      live.appendChild(w);
+    } else {
+      var fr = d.createElement('iframe'); fr.src = burl; fr.title = 'Book a call'; fr.loading = 'lazy'; live.appendChild(fr);
+    }
     var p = d.createElement('p'); p.className = 'book__alt';
-    p.innerHTML = 'Calendar not loading? <a target="_blank" rel="noopener" href="' + url.replace(/"/g, '') + '">Open the booking page</a>.';
-    live.appendChild(fr); live.appendChild(p); live.hidden = false;
+    p.innerHTML = 'Calendar not showing? <a class="btn btn--ink" target="_blank" rel="noopener" href="' + burl.replace(/"/g, '') + '">Open the booking calendar</a>';
+    live.appendChild(p); live.hidden = false;
     if (alt) alt.style.display = 'none';
+  });
+  // Buttons that book a particular kind of meeting: Calendly pop-up when it has loaded, else the booking page in a new tab.
+  Array.prototype.forEach.call(d.querySelectorAll('[data-book]'), function (a) {
+    if (!burl) return;
+    var u = withType(burl, a.getAttribute('data-book'));
+    a.href = u; a.target = '_blank'; a.rel = 'noopener';
+    a.addEventListener('click', function (e) {
+      if (window.Calendly && window.Calendly.initPopupWidget) { e.preventDefault(); window.Calendly.initPopupWidget({ url: u }); }
+    });
   });
 
   // Google Business Profile links appear once the profile URL is set.
