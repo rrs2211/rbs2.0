@@ -10,6 +10,6 @@ window.RBS = {
   // Google Business Profile link for the group office, once the profile is verified.
   // Online booking page (Cal.com or Calendly), for example "https://cal.com/rbshah/us-tax-call".
   // Empty = the "Book a call" sections show a request-a-call form instead.
-  bookingUrl: "",
+  bookingUrl: "https://calendly.com/rushabh-rbshah/30min",
   googleProfile: "https://share.google/dqxOdoSF3dDZ3Ewhe"
 };
