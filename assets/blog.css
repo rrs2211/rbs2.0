@@ -65,3 +65,11 @@
 .helpbtns{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
 .helpbtns .btn{margin:0}
 .helpbtns .tlink{font-weight:700}
+
+/* Blog post box linking to a calculator */
+.calcbox{border:1px solid var(--line);border-top:4px solid var(--green-ink);background:var(--paper);padding:clamp(18px,2.6vw,28px);display:flex;flex-direction:column;gap:14px}
+.prose .calcbox h2{margin:0;padding:0;border:0;font-size:var(--t-lg)}
+.calcbox ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.calcbox li a{display:block;text-decoration:none;font-weight:700;color:var(--green-ink)}
+.calcbox li a span{display:block;font-weight:400;color:var(--muted);font-size:var(--t-sm)}
+.calcbox p{margin:0;font-size:var(--t-sm)}
