@@ -4,11 +4,13 @@
 //   /admin/, /api/admin/*  the admin panel for prices, blog posts and services (worker/admin.js)
 //   a few public pages that pick up admin changes: home, /insights, /insights/<post>,
 //   /services, /us-tax-quote, /sitemap.xml and /media/<image> (worker/site.js)
+//   /rbs/                  TaskHub, served live from github.com/rrs2211/rbstasks (worker/taskhub.js)
 // The CV link is sent to Web3Forms by the browser with the rest of the application,
 // so the email to the office carries a private link instead of the file.
 
 import { adminApi, adminPage, isAuthed } from "./admin.js";
 import { json, hmac as sign, timingSafeEqual } from "./util.js";
+import { taskhub } from "./taskhub.js";
 import { homePage, insightsPage, insightsChild, servicesPage, quotePage, sitemap, media } from "./site.js";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -20,7 +22,7 @@ const TYPES = {
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/cv" && request.method === "POST") return upload(request, env, url);
     if (url.pathname.startsWith("/api/cv/") && request.method === "GET") return download(env, url);
@@ -31,6 +33,7 @@ export default {
       const p = url.pathname;
       if (p === "/admin" || p.startsWith("/admin/")) return await adminPage(request, env, url);
       if (p.startsWith("/media/")) return await media(env, url);
+      if (p === "/rbs" || p.startsWith("/rbs/")) return await taskhub(request, env, ctx, url);
       if (!env.CONTENT) return env.ASSETS.fetch(request);
       if (p === "/") return await homePage(request, env, url);
       if (p === "/insights") return await insightsPage(request, env, url);
