@@ -60,7 +60,10 @@
     });
   });
 
-  // WhatsApp click-to-chat, only on pages that ask for it (never on the CA firm page).
+  // WhatsApp click-to-chat on every group page. Never on the CA firm page (ICAI); a page can opt out with data-nowa.
+  // Setting data-wa here also tells the help chat (chat.js, loaded later) to sit above the button.
+  if (/chartered-accountants/.test(location.pathname) || d.body.hasAttribute('data-nowa')) d.body.removeAttribute('data-wa');
+  else d.body.setAttribute('data-wa', '');
   if (d.body.hasAttribute('data-wa') && C.whatsapp) {
     var a = d.createElement('a');
     a.className = 'wa'; a.rel = 'noopener'; a.target = '_blank';
