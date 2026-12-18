@@ -120,3 +120,7 @@ article.post p,article.post li{margin:0 0 12px}
 .lp-links a:hover{border-color:var(--green-ink)}
 .fine{font-size:var(--t-xs);color:var(--muted);max-width:110ch;line-height:1.6}
 @media (max-width:900px){.qe__sum{position:static}}
+/* "Home" link at the start of the main menu, back to the group home page (never on the CA firm page). */
+.site .nav a.nav__home{display:inline-flex;align-items:center;gap:6px}
+.nav__home svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:1041px) and (max-width:1140px){.nav__home span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
