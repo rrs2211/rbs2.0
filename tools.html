@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tax calculators: income tax, HRA, capital gains, NRI and US residency | RB Shah Group</title><meta name="description" content="Free calculators for 2026-27: old vs new regime, HRA, capital gains, India residential status (NRI or RNOR), the US substantial presence test, GST, EMI and advance tax."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap"><style>/* RB Shah Group
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tax calculators: income tax, HRA, capital gains, NRI and US residency | RB Shah Group</title><meta name="description" content="Free calculators for 2026-27: old vs new regime, capital gains, EMI, TDS, TDS applicability, tax audit applicability, HRA, GST, advance tax, India residential status and the US substantial presence test."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap"><style>/* RB Shah Group
    Layout: white pages with pale green bands on a 1240px measure; line illustrations and icon badges
    carry the colour; the double rule drawn under a ledger total is the one signature mark. */
 :root{
@@ -302,7 +302,7 @@ table.tbl{border-collapse:collapse;width:100%;min-width:560px;font-size:var(--t-
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 mark.guess{background:#FFF6C9;color:#4A3F00;padding:0 4px;font-size:.8em;font-weight:700}
-</style><link rel="canonical" href="https://rbshah.co.in/tools"><meta property="og:type" content="website"><meta property="og:site_name" content="RB Shah Group"><meta property="og:title" content="Tax calculators: income tax, HRA, capital gains, NRI and US residency | RB Shah Group"><meta property="og:description" content="Free calculators for 2026-27: old vs new regime, HRA, capital gains, India residential status (NRI or RNOR), the US substantial presence test, GST, EMI and advance tax."><meta property="og:url" content="https://rbshah.co.in/tools"><meta name="theme-color" content="#1D7527"><link rel="stylesheet" href="assets/site.css"><script src="assets/config.js" defer></script><script src="assets/site.js" defer></script><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta property="og:image" content="https://rbshah.co.in/assets/brand/og-image.png"><meta name="twitter:card" content="summary_large_image">
+</style><link rel="canonical" href="https://rbshah.co.in/tools"><meta property="og:type" content="website"><meta property="og:site_name" content="RB Shah Group"><meta property="og:title" content="Tax calculators: income tax, HRA, capital gains, NRI and US residency | RB Shah Group"><meta property="og:description" content="Free calculators for 2026-27: old vs new regime, capital gains, EMI, TDS, TDS applicability, tax audit applicability, HRA, GST, advance tax, India residential status and the US substantial presence test."><meta property="og:url" content="https://rbshah.co.in/tools"><meta name="theme-color" content="#1D7527"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/calc.css"><script src="assets/config.js" defer></script><script src="assets/site.js" defer></script><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta property="og:image" content="https://rbshah.co.in/assets/brand/og-image.png"><meta name="twitter:card" content="summary_large_image">
 </head>
 <body data-wa>
 <a class="skip" href="#main">Skip to content</a>
@@ -318,16 +318,15 @@ mark.guess{background:#FFF6C9;color:#4A3F00;padding:0 4px;font-size:.8em;font-we
 
 <section class="sec"><div class="wrap stack" style="gap:56px">
 
-<div class="tcalc" id="tax"><h2>Income tax: old regime or new?</h2>
-<p class="note">For a resident individual. Salary gets the standard deduction (₹75,000 new, ₹50,000 old). Deductions such as 80C, 80D and home-loan interest count in the old regime only. Special-rate income such as capital gains is not covered.</p>
-<div class="in">
-<div><label for="t-sal">Salary income (₹ a year)</label><input id="t-sal" type="number" inputmode="numeric" min="0" value="1500000"></div>
-<div><label for="t-oth">Other income (₹ a year)</label><input id="t-oth" type="number" inputmode="numeric" min="0" value="0"></div>
-<div><label for="t-ded">Deductions, old regime (₹)</label><input id="t-ded" type="number" inputmode="numeric" min="0" value="200000"></div>
-<div><label for="t-age">Age</label><select id="t-age"><option value="0">Below 60</option><option value="1">60 to 79</option><option value="2">80 or above</option></select></div>
-</div>
-<div class="out"><div id="t-newbox"><span>New regime: tax</span><b id="t-new">₹0</b></div><div id="t-oldbox"><span>Old regime: tax</span><b id="t-old">₹0</b></div><div><span>You save with</span><b id="t-best">–</b></div></div>
-<p class="note">Includes rebate, surcharge with marginal relief, and 4% health and education cess.</p></div>
+<div id="calculators"><h2 style="margin-bottom:18px">Detailed calculators</h2><div class="calc-cards">
+<a href="tax-regime-calculator">Old vs new regime calculator<span>Salary, HRA, 80C, 80D, NPS and home loan, with your break-even deductions</span></a>
+<a href="capital-gains-calculator">Capital gains tax calculator<span>Shares, funds, gold and property, with indexation (CII 384) and exemptions</span></a>
+<a href="emi-calculator">EMI calculator<span>Home, business, car or education loan, with prepayment and a yearly schedule</span></a>
+<a href="tds-calculator">TDS calculator<span>TDS on a payment under section 393, due date and late interest</span></a>
+<a href="tds-applicability-checker">TDS applicability checker<span>Your own TDS chart: which payments need TDS</span></a>
+<a href="tax-audit-applicability-checker">Tax audit applicability checker<span>₹1 crore, ₹10 crore, presumptive and the 5-year rule</span></a>
+</div></div>
+<div class="tcalc" id="tax"><h2>Income tax: old regime or new?</h2><p>Moved to its own page with a full breakdown, rebate, surcharge and your break-even deductions. <a href="tax-regime-calculator">Open the old vs new regime calculator &rarr;</a></p></div>
 
 <div class="tcalc" id="hra"><h2>HRA exemption</h2>
 <p class="note">Old regime only. From 1 April 2026, 50% of salary applies in Mumbai, Delhi, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad, and 40% elsewhere.</p>
@@ -349,13 +348,7 @@ mark.guess{background:#FFF6C9;color:#4A3F00;padding:0 4px;font-size:.8em;font-we
 </div>
 <div class="out"><div><span>Taxable value</span><b id="g-base">₹0</b></div><div><span id="g-l1">CGST</span><b id="g-c">₹0</b></div><div id="g-sbox"><span>SGST</span><b id="g-s">₹0</b></div><div><span>Total</span><b id="g-tot">₹0</b></div></div></div>
 
-<div class="tcalc" id="emi"><h2>Loan EMI</h2>
-<div class="in">
-<div><label for="e-p">Loan amount (₹)</label><input id="e-p" type="number" inputmode="numeric" min="0" value="2500000"></div>
-<div><label for="e-r">Interest rate (% a year)</label><input id="e-r" type="number" inputmode="decimal" min="0" step="0.05" value="8.5"></div>
-<div><label for="e-n">Tenure (years)</label><input id="e-n" type="number" inputmode="numeric" min="0" value="20"></div>
-</div>
-<div class="out"><div><span>Monthly instalment</span><b id="e-out">₹0</b></div><div><span>Total interest</span><b id="e-int">₹0</b></div><div><span>Total repayment</span><b id="e-tot">₹0</b></div></div></div>
+<div class="tcalc" id="emi"><h2>Loan EMI</h2><p>Now with part-prepayment, a year-by-year schedule and the tax deduction on your loan. <a href="emi-calculator">Open the EMI calculator &rarr;</a></p></div>
 
 <div class="tcalc" id="advance"><h2>Advance tax instalments</h2>
 <p class="note">Advance tax is due when the tax for the year, after TDS and TCS, is ₹10,000 or more. Resident senior citizens without business income are exempt. Presumptive-tax cases pay the full amount by 15 March.</p>
@@ -366,20 +359,7 @@ mark.guess{background:#FFF6C9;color:#4A3F00;padding:0 4px;font-size:.8em;font-we
 </div>
 <div class="out" id="a-out"></div></div>
 
-<div class="tcalc" id="capital-gains"><h2>Capital gains tax on shares, funds and property</h2>
-<p class="note">For tax year 2026-27. Listed equity is long-term after 12 months; land, buildings and unlisted shares after 24 months. Debt funds bought on or after 1 April 2023 are taxed at your slab rate however long you hold them.</p>
-<div class="in" id="cg">
-<div><label for="c-type">Asset</label><select id="c-type"><option value="eq">Listed shares or equity funds</option><option value="bond">Listed bonds or gold ETFs</option><option value="unl">Unlisted shares, gold or international funds</option><option value="prop">Land or building</option><option value="debt">Debt funds bought from April 2023</option></select></div>
-<div><label for="c-buy">Bought on</label><input id="c-buy" type="date" value="2024-04-10"></div>
-<div><label for="c-sell">Sold on</label><input id="c-sell" type="date" value="2026-12-15"></div>
-<div><label for="c-cost">Purchase cost (₹)</label><input id="c-cost" type="number" inputmode="numeric" min="0" value="1000000"></div>
-<div><label for="c-sale">Sale value (₹)</label><input id="c-sale" type="number" inputmode="numeric" min="0" value="1300000"></div>
-<div><label for="c-exp">Selling expenses (₹)</label><input id="c-exp" type="number" inputmode="numeric" min="0" value="0"></div>
-<div><label for="c-slab">Your slab rate</label><select id="c-slab"><option value="0">0%</option><option value="0.05">5%</option><option value="0.1">10%</option><option value="0.15">15%</option><option value="0.2">20%</option><option value="0.25">25%</option><option value="0.3" selected>30%</option></select></div>
-<div><label for="c-used">Equity LTCG already this year (₹)</label><input id="c-used" type="number" inputmode="numeric" min="0" value="0"></div>
-</div>
-<div class="out"><div><span>Holding</span><b id="c-term">–</b></div><div><span>Gain</span><b id="c-gain">₹0</b></div><div><span>Rate</span><b id="c-rate">–</b></div><div><span>Tax with cess</span><b id="c-tax">₹0</b></div></div>
-<p class="note" id="c-note"></p></div>
+<div class="tcalc" id="capital-gains"><h2>Capital gains tax on shares, funds and property</h2><p>Now with indexation for older property (cost inflation index 384 for 2026-27), grandfathering, NRI sellers and the house and bond exemptions. <a href="capital-gains-calculator">Open the capital gains calculator &rarr;</a></p></div>
 
 <div class="tcalc" id="india-residency"><h2>India residential status: resident, RNOR or NRI?</h2>
 <p class="note">For tax year 2026-27 (1 April 2026 to 31 March 2027). Count the day you arrive and the day you leave as days in India.</p>
@@ -412,22 +392,6 @@ mark.guess{background:#FFF6C9;color:#4A3F00;padding:0 4px;font-size:.8em;font-we
 {
 const $=id=>document.getElementById(id), v=id=>Math.max(0,parseFloat($(id).value)||0);
 const inr=x=>'₹'+Math.round(x).toLocaleString('en-IN');
-const slab=(x,b)=>{let t=0,lo=0;for(const [hi,r] of b){if(x>lo)t+=(Math.min(x,hi)-lo)*r;lo=hi}return t};
-const NEW=[[400000,0],[800000,.05],[1200000,.1],[1600000,.15],[2000000,.2],[2400000,.25],[Infinity,.3]];
-const oldB=a=>{const e=[250000,300000,500000][a];return [[e,0],[500000,.05],[1000000,.2],[Infinity,.3]].filter(([h])=>h>=e)};
-function sur(inc,tax,isNew,fn){
-  const steps=isNew?[[5e6,.1],[1e7,.15],[2e7,.25]]:[[5e6,.1],[1e7,.15],[2e7,.25],[5e7,.37]];
-  let s=0,th=0;for(const [t,r] of steps)if(inc>t){s=r;th=t}
-  if(!s)return tax;
-  const prev=steps.filter(([t])=>t<th).pop(), prevR=prev?prev[1]:0;
-  return Math.min(tax*(1+s), fn(th)*(1+prevR)+(inc-th));
-}
-function taxNew(sal,oth){const inc=Math.max(0,sal-75000)+oth;const f=x=>{let t=slab(x,NEW);if(x<=1200000)t=0;else t=Math.min(t,x-1200000);return t};return sur(inc,f(inc),true,f)*1.04}
-function taxOld(sal,oth,ded,age){const inc=Math.max(0,Math.max(0,sal-50000)+oth-ded);const f=x=>{let t=slab(x,oldB(age));if(x<=500000)t=Math.max(0,t-12500);return t};return sur(inc,f(inc),false,f)*1.04}
-function tax(){const s=v('t-sal'),o=v('t-oth'),d=v('t-ded'),a=+$('t-age').value;const n=taxNew(s,o),ol=taxOld(s,o,d,a);
-  $('t-new').textContent=inr(n);$('t-old').textContent=inr(ol);
-  $('t-best').textContent=Math.abs(n-ol)<1?'Either: same tax':(n<ol?'New regime: ':'Old regime: ')+inr(Math.abs(n-ol));
-  $('t-newbox').classList.toggle('best',n<ol);$('t-oldbox').classList.toggle('best',ol<n)}
 function hra(){const b=v('h-basic'),h=v('h-hra'),r=v('h-rent'),p=+$('h-city').value;
   const c=[h,Math.max(0,r-0.1*b),p*b], ex=r>0?Math.min(...c):0;
   $('h-ex').textContent=inr(ex);$('h-tx').textContent=inr(h-ex);
@@ -436,15 +400,13 @@ function gst(){const a=v('g-amt'),r=+$('g-rate').value/100,inc=$('g-mode').value
   const base=inc?a/(1+r):a, t=base*r;
   $('g-base').textContent=inr(base);$('g-tot').textContent=inr(base+t);
   $('g-l1').textContent=inter?'IGST':'CGST';$('g-c').textContent=inr(inter?t:t/2);$('g-s').textContent=inr(t/2);$('g-sbox').hidden=inter}
-function emi(){const p=v('e-p'),r=v('e-r')/1200,n=Math.round(v('e-n')*12);let e=0;if(p&&n)e=r?p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):p/n;
-  $('e-out').textContent=inr(e);$('e-int').textContent=inr(Math.max(0,e*n-p));$('e-tot').textContent=inr(e*n)}
 function adv(){const net=Math.max(0,v('a-tax')-v('a-tds')),pre=$('a-pre').value==='1',o=$('a-out');
   if(net<10000){o.innerHTML='<div><span>Advance tax</span><b>Not required</b></div>';return}
   const rows=pre?[['15 March','100%',1]]:[['15 June','15%',.15],['15 September','45%',.45],['15 December','75%',.75],['15 March','100%',1]];
   let prev=0;o.innerHTML=rows.map(([d,c,f])=>{const due=net*f-prev;prev=net*f;return '<div><span>By '+d+' ('+c+' cumulative)</span><b>'+inr(due)+'</b></div>'}).join('')}
 const wire=(ids,fn)=>{ids.forEach(i=>{$(i).addEventListener('input',fn);$(i).addEventListener('change',fn)});fn()};
-wire(['t-sal','t-oth','t-ded','t-age'],tax);wire(['h-basic','h-hra','h-rent','h-city'],hra);
-wire(['g-amt','g-rate','g-mode','g-sup'],gst);wire(['e-p','e-r','e-n'],emi);wire(['a-tax','a-tds','a-pre'],adv);
+wire(['h-basic','h-hra','h-rent','h-city'],hra);
+wire(['g-amt','g-rate','g-mode','g-sup'],gst);wire(['a-tax','a-tds','a-pre'],adv);
 }
 </script>
 <section class="sec sec--mist"><div class="wrap"><div class="sh"><div><span class="eyebrow">More free help</span><h2>Need more than a number?</h2></div></div><div class="lp-links"><a href="guides">Free tax guides<span>NRI checklist, US tax checklist and US LLC guide, as PDFs</span></a><a href="us-tax-quote">US tax quote estimator<span>See a fee range for your US return in a minute</span></a><a href="gujarat-industrial-subsidies#calculator">Gujarat subsidy calculator<span>Viksit Gujarat 2026 subsidy for MSMEs and large units</span></a><a href="contact">Talk to us<span>Questions about your own situation</span></a></div></div></section>
@@ -535,5 +497,5 @@ wire(['g-amt','g-rate','g-mode','g-sup'],gst);wire(['e-p','e-r','e-n'],emi);wire
   }
 })();
 </script>
-<script src="assets/tools/capgains.js" defer></script><script src="assets/tools/residency.js" defer></script>
+<script src="assets/tools/residency.js" defer></script>
 </body></html>
