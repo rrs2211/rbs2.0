@@ -77,3 +77,15 @@ details[open] .pm::after{transform:rotate(0)}
 .ctab--wide tbody th,.ctab--wide td{display:block;border:0;padding:4px 12px;min-width:0}
 .ctab--wide td[data-l]::before{content:attr(data-l) ": ";font-weight:700;color:var(--muted);font-size:var(--t-xs)}
 }
+/* Tools page: a box for each calculator */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.tbox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-top:4px solid var(--green-ink);background:var(--paper);padding:20px 22px;text-decoration:none;color:var(--text);min-height:190px;transition:transform .15s,box-shadow .15s,border-color .15s}
+.tbox:hover,.tbox:focus-visible{border-color:var(--green-ink);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.tbox__tag{font-size:var(--t-xs);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green-ink)}
+.tbox b{font-size:var(--t-lg);color:var(--ink);line-height:1.25}
+.tbox__d{font-size:var(--t-sm);color:var(--muted);flex:1}
+.tbox__go{font-weight:700;color:var(--green-ink);font-size:var(--t-sm)}
+.tback{margin:0 0 6px;font-weight:700}
+.tback a{text-decoration:none}
+@media (prefers-reduced-motion:reduce){.tbox{transition:none}.tbox:hover{transform:none}}
+.tpanel{scroll-margin-top:130px}
