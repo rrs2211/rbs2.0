@@ -11,7 +11,7 @@
     "not_found_handling": "404-page",
     "run_worker_first": [
       "/api/*", "/admin", "/admin/*", "/media/*",
-      "/", "/insights", "/insights/*", "/services", "/us-tax-quote", "/sitemap.xml"
+      "/", "/insights", "/insights/*", "/services", "/us-tax-quote", "/sitemap.xml", "/rbs", "/rbs/*"
     ]
   },
   // R2 bucket that stores uploaded CVs. Create it in Cloudflare (R2 > Create bucket) before merging.
