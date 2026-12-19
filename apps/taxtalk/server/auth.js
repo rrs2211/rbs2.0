@@ -7,6 +7,7 @@
 // Endpoints (all POST, JSON), under /taxtalk/api/auth/:
 //   signup {email,password}  login {email,password}  session (Bearer)  logout (Bearer, everywhere)
 //   password {password} (Bearer)  reset-request {email,redirectTo}  reset {token}
+// Reset emails go through Resend (RESEND_API_KEY) or Brevo (BREVO_API_KEY), both free tiers.
 
 const enc = new TextEncoder();
 const SESSION_DAYS = 30;
@@ -101,6 +102,36 @@ function adminEmails(env) {
   return String(env.TAXTALK_ADMIN_EMAILS || '').split(/[,\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
 }
 
+// ── Email (free tiers: Resend 3,000/month, or Brevo 300/day) ──────────────────
+async function sendEmail(env, url, { to, subject, text, html }) {
+  const from = env.TAXTALK_EMAIL_FROM || `no-reply@${url.hostname}`;
+  const name = 'TaxTalk, RB Shah & Associates';
+  const fail = () => new AuthError('We could not send the reset email just now. Please try again later or contact RB Shah & Associates.', 502);
+  let res;
+  try {
+    if (env.RESEND_API_KEY) {
+      res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: `${name} <${from}>`, to: [to], subject, text, html }),
+      });
+    } else {
+      res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ sender: { email: from, name }, to: [{ email: to }], subject, textContent: text, htmlContent: html }),
+      });
+    }
+  } catch (e) {
+    console.error('reset email failed', e && e.message);
+    throw fail();
+  }
+  if (!res.ok) {
+    console.error('reset email failed', res.status, (await res.text()).slice(0, 300));
+    throw fail();
+  }
+}
+
 // ── Endpoints ────────────────────────────────────────────────────────────────
 export async function handleAuth(action, request, env, db, url) {
   let body = {};
@@ -138,16 +169,14 @@ export async function handleAuth(action, request, env, db, url) {
     if (await limited(db, `reset:${email}`, 5)) return { ok: true };
     const user = await db.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
     if (!user) return { ok: true }; // never reveal whether an account exists
-    if (!env.TAXTALK_EMAIL) throw new AuthError('Password reset by email is not set up yet. Please contact RB Shah & Associates to reset it.', 503);
+    if (!env.RESEND_API_KEY && !env.BREVO_API_KEY) throw new AuthError('Password reset by email is not set up yet. Please contact RB Shah & Associates to reset it.', 503);
     const token = b64u(crypto.getRandomValues(new Uint8Array(32)));
     const expires = new Date(Date.now() + RESET_MINUTES * 60000).toISOString();
     await db.prepare('UPDATE users SET reset_token_hash = ?, reset_expires_at = ? WHERE id = ?').bind(await sha256(token), expires, user.id).run();
     let target = `${url.origin}/taxtalk/app/reset-password`;
     try { const r = new URL(body.redirectTo); if (r.origin === url.origin) target = r.origin + r.pathname; } catch {}
     const link = `${target}#reset_token=${token}`;
-    const from = env.TAXTALK_EMAIL_FROM || `no-reply@${url.hostname}`;
-    await env.TAXTALK_EMAIL.send({
-      from: { email: from, name: 'TaxTalk, RB Shah & Associates' },
+    await sendEmail(env, url, {
       to: email,
       subject: 'Reset your TaxTalk password',
       text: `Someone asked to reset the password for your TaxTalk account.\n\nOpen this link within ${RESET_MINUTES} minutes to choose a new password:\n${link}\n\nIf this wasn't you, you can ignore this email.`,

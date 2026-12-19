@@ -11,7 +11,7 @@ Everything runs on Cloudflare, inside the site's `rbs2-0` worker:
 | Access rules (who sees what) | `server/db.js` (ported from the old Supabase row-level security) |
 | Sign-in | `server/auth.js`: email + password, sessions signed with `TAXTALK_AUTH_SECRET` |
 | Documents | R2 bucket `taxtalk-documents` (binding `TAXTALK_DOCS`), via short-lived signed links |
-| Password-reset email | Cloudflare Email Service (binding `TAXTALK_EMAIL`) |
+| Password-reset email | Resend free tier (`RESEND_API_KEY`), or Brevo free tier (`BREVO_API_KEY`) |
 | AI (reading Form 16 / AIS, chat) | Anthropic API, key `ANTHROPIC_API_KEY` |
 
 `src/lib/cfclient.js` gives the app the same `supabase.from(...)` / `supabase.auth` calls it was
@@ -30,6 +30,7 @@ Commit both generated outputs with the source (Workers Builds does not run npm h
 - `ANTHROPIC_API_KEY` (secret, required for document reading and chat).
 - `TAXTALK_ADMIN_EMAILS` (text, optional): comma-separated emails that become CA admins when they sign up.
 - `TAXTALK_MODEL` (text, optional): Claude model id; default `claude-sonnet-4-6`.
+- `RESEND_API_KEY` (secret): free Resend account, domain rbshah.co.in verified there. Sends password-reset emails.
 - `TAXTALK_EMAIL_FROM` (text, optional): sender for reset emails; default `no-reply@<site domain>`.
 Until `TAXTALK_AUTH_SECRET` is set, /taxtalk/app/ redirects to the old Vercel app.
 
