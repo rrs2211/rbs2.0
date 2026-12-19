@@ -60,6 +60,29 @@
     });
   });
 
+  // Light/dark switch in the header of every group page (not the CA firm page). The choice is kept in
+  // localStorage ("rb-theme"); an inline script in each page's <head> applies it before first paint.
+  var hdrWrap = d.querySelector('.hdr .wrap');
+  if (hdrWrap && !/chartered-accountants/.test(location.pathname)) {
+    var thm = d.createElement('button');
+    thm.type = 'button'; thm.className = 'thm';
+    var dark = function () {
+      var t = d.documentElement.getAttribute('data-theme');
+      return t ? t === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    };
+    var label = function () { thm.setAttribute('aria-label', dark() ? 'Switch to light mode' : 'Switch to dark mode'); };
+    thm.innerHTML = '<svg class="s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+    thm.addEventListener('click', function () {
+      var t = dark() ? 'light' : 'dark';
+      d.documentElement.setAttribute('data-theme', t);
+      try { localStorage.setItem('rb-theme', t); } catch (e) {}
+      label();
+    });
+    label();
+    var navBtn = hdrWrap.querySelector('.navtgl');
+    if (navBtn) hdrWrap.insertBefore(thm, navBtn); else hdrWrap.appendChild(thm);
+  }
+
   // WhatsApp click-to-chat on every group page. Never on the CA firm page (ICAI); a page can opt out with data-nowa.
   // Setting data-wa here also tells the help chat (chat.js, loaded later) to sit above the button.
   if (/chartered-accountants/.test(location.pathname) || d.body.hasAttribute('data-nowa')) d.body.removeAttribute('data-wa');
