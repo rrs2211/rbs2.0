@@ -30,6 +30,9 @@
   // and RESEND_API_KEY (free Resend account) for password-reset emails, sent from TAXTALK_EMAIL_FROM.
   // Until TAXTALK_AUTH_SECRET is set, /taxtalk/app/ redirects to the old Vercel app.
   "d1_databases": [{ "binding": "TAXTALK_DB", "database_name": "taxtalk", "database_id": "966bc4ea-cd22-44be-8f4c-f701d3544eb5" }],
+  // Keep plain-text variables set in the Cloudflare dashboard (such as TAXTALK_ADMIN_EMAILS)
+  // when a build deploys; without this a deploy removes any variable not listed here.
+  "keep_vars": true,
   // Needed by `wrangler preview`, which Workers Builds runs for non-production branches.
   "previews": {}
 }
