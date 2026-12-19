@@ -56,7 +56,7 @@ article.post p,article.post li{margin:0 0 12px}
 
 /* Verticals menu: opens from the logo and from "Verticals" in the main menu */
 .vx,.dd{position:relative}
-.vmenu{display:none;position:absolute;top:100%;z-index:70;background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 40px rgba(10,30,15,.14);padding:18px;gap:6px 22px;grid-template-columns:1fr 1fr;width:min(620px,92vw)}
+.vmenu{display:none;position:absolute;top:100%;z-index:70;background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 40px rgba(8,22,39,.14);padding:18px;gap:6px 22px;grid-template-columns:1fr 1fr;width:min(620px,92vw)}
 .vmenu--logo{left:-12px;margin-top:6px}
 .dd .vmenu{right:-120px}
 .vmenu::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
@@ -148,7 +148,7 @@ article.post p,article.post li{margin:0 0 12px}
 .wte-group input:checked+label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--green-ink)}
 .wte-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
 .wte-card{display:flex;flex-direction:column;gap:8px;padding:22px;border:1px solid var(--line);border-top:3px solid var(--green);background:var(--paper);color:var(--text);text-decoration:none;transition:transform .2s,box-shadow .2s}
-.wte-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,42,24,.08)}
+.wte-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(14,42,71,.08)}
 .wte-card b{color:var(--ink);font-size:var(--t-lg);line-height:1.25}
 .wte-card span:last-child{color:var(--muted);font-size:var(--t-sm)}
 @media (max-width:760px){.wte-groups{grid-template-columns:minmax(0,1fr)}.wte-steps li{padding-left:44px}}
@@ -170,3 +170,5 @@ article.post p,article.post li{margin:0 0 12px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .thm::after{transform:translateX(28px)}:root:not([data-theme=light]) .thm .s{color:var(--muted)}:root:not([data-theme=light]) .thm .m{color:#0E2A47}}
 .hdr .thm{order:5;margin-left:4px}
 @media (max-width:1040px){.hdr .thm{order:0;margin-left:auto}}
+/* Headings: Fraunces (serif) on every page, body in Plus Jakarta Sans (set by --sans in each page). */
+.site h1,.site h2{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.01em}

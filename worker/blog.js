@@ -228,13 +228,13 @@ function motif(kind, acc) {
   const w = `fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
   const wf = w.replace('fill="none" ', "");
   switch (kind) {
-    case "doc": return `<g transform="translate(840 150)"><rect width="230" height="300" rx="14" fill="#FFFFFF" fill-opacity=".08" ${wf}/><path d="M40 60h150M40 100h150M40 140h110M40 180h130" ${w}/><circle cx="185" cy="255" r="62" fill="${acc}"/><text x="185" y="280" text-anchor="middle" font-size="76" font-weight="700" fill="#0F2A18" font-family="Arial,sans-serif">&#8377;</text></g>`;
+    case "doc": return `<g transform="translate(840 150)"><rect width="230" height="300" rx="14" fill="#FFFFFF" fill-opacity=".08" ${wf}/><path d="M40 60h150M40 100h150M40 140h110M40 180h130" ${w}/><circle cx="185" cy="255" r="62" fill="${acc}"/><text x="185" y="280" text-anchor="middle" font-size="76" font-weight="700" fill="#0E2A47" font-family="Arial,sans-serif">&#8377;</text></g>`;
     case "globe": return `<g transform="translate(960 300)"><circle r="150" fill="#FFFFFF" fill-opacity=".06" ${wf}/><ellipse rx="62" ry="150" ${w}/><path d="M-150 0h300M-130 -75h260M-130 75h260" ${w}/><path d="M180 -60l14 -38 22 32z" fill="${acc}"/></g>`;
-    case "invoice": return `<g transform="translate(850 130)"><path d="M0 0h220v330l-28 -18-28 18-28 -18-28 18-28 -18-28 18-28 -18-24 18z" fill="#FFFFFF" fill-opacity=".08" ${wf}/><path d="M36 60h148M36 100h100M36 140h148M36 180h80" ${w}/><rect x="36" y="220" width="148" height="56" rx="8" fill="${acc}"/><text x="110" y="259" text-anchor="middle" font-size="30" font-weight="700" fill="#0F2A18" font-family="Arial,sans-serif">GST</text></g>`;
-    case "stripes": return `<g transform="translate(810 160)"><rect width="300" height="300" rx="16" fill="#FFFFFF" fill-opacity=".06"/>${[40, 80, 120, 160, 200, 240, 280].map((y, i) => `<path d="M0 ${y}h300" ${i % 2 ? w : s}/>`).join("")}<rect width="130" height="130" rx="10" fill="${acc}"/><text x="65" y="98" text-anchor="middle" font-size="90" font-weight="700" fill="#0F2A18" font-family="Arial,sans-serif">$</text></g>`;
+    case "invoice": return `<g transform="translate(850 130)"><path d="M0 0h220v330l-28 -18-28 18-28 -18-28 18-28 -18-28 18-28 -18-24 18z" fill="#FFFFFF" fill-opacity=".08" ${wf}/><path d="M36 60h148M36 100h100M36 140h148M36 180h80" ${w}/><rect x="36" y="220" width="148" height="56" rx="8" fill="${acc}"/><text x="110" y="259" text-anchor="middle" font-size="30" font-weight="700" fill="#0E2A47" font-family="Arial,sans-serif">GST</text></g>`;
+    case "stripes": return `<g transform="translate(810 160)"><rect width="300" height="300" rx="16" fill="#FFFFFF" fill-opacity=".06"/>${[40, 80, 120, 160, 200, 240, 280].map((y, i) => `<path d="M0 ${y}h300" ${i % 2 ? w : s}/>`).join("")}<rect width="130" height="130" rx="10" fill="${acc}"/><text x="65" y="98" text-anchor="middle" font-size="90" font-weight="700" fill="#0E2A47" font-family="Arial,sans-serif">$</text></g>`;
     case "scale": return `<g transform="translate(960 160)"><path d="M0 0v290M-90 290h180M-160 60h320" ${w}/><circle r="16" fill="${acc}"/><path d="M-160 60l-60 120h120zM160 60l-60 120h120z" ${s}/><path d="M-225 180a60 30 0 0 0 130 0M95 180a60 30 0 0 0 130 0" fill="${acc}" fill-opacity=".9"/></g>`;
     case "chart": return `<g transform="translate(800 140)"><path d="M0 0v320h330" ${w}/><rect x="30" y="220" width="46" height="100" fill="#FFFFFF" fill-opacity=".18"/><rect x="100" y="170" width="46" height="150" fill="#FFFFFF" fill-opacity=".18"/><rect x="170" y="120" width="46" height="200" fill="#FFFFFF" fill-opacity=".18"/><rect x="240" y="60" width="46" height="260" fill="#FFFFFF" fill-opacity=".18"/><path d="M20 240l80 -60 70 30 120 -150" ${s.replace('stroke-width="5"', 'stroke-width="8"')}/></g>`;
-    case "factory": return `<g transform="translate(800 150)"><path d="M0 300v-150l80 50v-50l80 50v-50l80 50v-170h50v270z" fill="#FFFFFF" fill-opacity=".08" ${wf}/><path d="M40 250h40M120 250h40M200 250h40" ${w}/><circle cx="300" cy="30" r="58" fill="${acc}"/><text x="300" y="52" text-anchor="middle" font-size="60" font-weight="700" fill="#0F2A18" font-family="Arial,sans-serif">%</text></g>`;
+    case "factory": return `<g transform="translate(800 150)"><path d="M0 300v-150l80 50v-50l80 50v-50l80 50v-170h50v270z" fill="#FFFFFF" fill-opacity=".08" ${wf}/><path d="M40 250h40M120 250h40M200 250h40" ${w}/><circle cx="300" cy="30" r="58" fill="${acc}"/><text x="300" y="52" text-anchor="middle" font-size="60" font-weight="700" fill="#0E2A47" font-family="Arial,sans-serif">%</text></g>`;
   }
   return "";
 }
@@ -248,13 +248,13 @@ export function headerSvg(p) {
   const dy = 36 * Math.max(0, sll.length - 1);
   const lines = wrap(p.short || p.title, 30).slice(0, 3);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="${esc(p.title)}">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F2A18"/><stop offset="1" stop-color="#155C1E"/></linearGradient>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E2A47"/><stop offset="1" stop-color="#1E5AA8"/></linearGradient>
 <pattern id="p" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#FFFFFF" stroke-opacity=".05"/></pattern></defs>
 <rect width="1200" height="630" fill="url(#g)"/><rect width="1200" height="630" fill="url(#p)"/>
 <circle cx="1130" cy="-20" r="230" fill="${acc}" fill-opacity=".16"/><circle cx="700" cy="690" r="170" fill="none" stroke="${acc}" stroke-opacity=".35" stroke-width="3" stroke-dasharray="10 12"/>
 ${motif(kind, acc)}
 <g font-family="Calibri,Carlito,'Segoe UI',Arial,sans-serif">
-<rect x="80" y="70" width="${24 + 15 * p.tag.length}" height="42" rx="21" fill="${acc}"/><text x="92" y="99" font-size="22" font-weight="700" letter-spacing="2" fill="#0F2A18">${esc(p.tag.toUpperCase())}</text>
+<rect x="80" y="70" width="${24 + 15 * p.tag.length}" height="42" rx="21" fill="${acc}"/><text x="92" y="99" font-size="22" font-weight="700" letter-spacing="2" fill="#0E2A47">${esc(p.tag.toUpperCase())}</text>
 <text x="76" y="${fs > 80 ? 250 : 240}" font-size="${fs}" font-weight="700" fill="${acc}" letter-spacing="-2">${esc(stat)}</text>
 ${sll.map((l, i) => `<text x="80" y="${y0 + i * 36}" font-size="30" fill="#FFFFFF" fill-opacity=".85">${esc(l)}</text>`).join("")}
 <path d="M80 ${352 + dy}h90" stroke="${acc}" stroke-width="4"/><path d="M80 ${362 + dy}h90" stroke="${acc}" stroke-width="4"/>
