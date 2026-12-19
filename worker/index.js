@@ -40,8 +40,8 @@ export default {
       if (p === "/admin" || p.startsWith("/admin/")) return await adminPage(request, env, url);
       if (p.startsWith("/media/")) return await media(env, url);
       if (p === "/rbs" || p.startsWith("/rbs/")) return await taskhub(request, env, ctx, url);
+      if (p === "/") return withGeo(env.CONTENT ? await homePage(request, env, url) : await env.ASSETS.fetch(request), request);
       if (!env.CONTENT) return env.ASSETS.fetch(request);
-      if (p === "/") return await homePage(request, env, url);
       if (p === "/insights") return await insightsPage(request, env, url);
       if (p.startsWith("/insights/")) return await insightsChild(request, env, url, await isAuthed(request, env));
       if (p === "/services") return await servicesPage(request, env, url);
@@ -54,6 +54,20 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+// Home page greeting: put the visitor's state (India, e.g. "IN-GJ") or country ("US") on <html data-geo>,
+// from Cloudflare's own request data. assets/home.js turns it into "Kem cho?", "Vanakkam!" and so on.
+function withGeo(res, request) {
+  const cf = request.cf || {};
+  const type = res.headers.get("Content-Type") || "";
+  if (!cf.country || !type.includes("text/html")) return res;
+  const code = cf.country === "IN" && cf.regionCode ? `IN-${cf.regionCode}` : String(cf.country);
+  if (!/^[A-Z0-9-]{2,8}$/.test(code)) return res;
+  const out = new HTMLRewriter().on("html", { element(e) { e.setAttribute("data-geo", code); } }).transform(res);
+  const h = new Headers(out.headers);
+  h.set("Cache-Control", "private, no-cache");
+  return new Response(out.body, { status: out.status, statusText: out.statusText, headers: h });
+}
 
 async function upload(request, env, url) {
   if (!env.CV_SECRET || !env.CVS) return json({ success: false, message: "CV upload is not set up yet" }, 503);

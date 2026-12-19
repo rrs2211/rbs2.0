@@ -1,12 +1,12 @@
 /* Shared additions: dark mode, WhatsApp button, language switch, tools, calendar, media placeholders. */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){color-scheme:dark;
-    --ink:#E9F3E4;--text:#D3E0CF;--muted:#9FB39A;--paper:#0E1711;--mist:#132018;--tint:#1B2E21;--line:#2A3F2F;
-    --green:#7ED957;--green-ink:#7ED957;--green-deep:#9BE57B;--on-green:#0B1A10;--note:#3A3410;--note-ink:#FFF1A8}
+    --ink:#F3F8FF;--text:#C9D6E5;--muted:#8DA2B8;--paper:#081627;--mist:#0C1F36;--tint:#10263F;--line:#1D3653;
+    --green:#7ED957;--green-ink:#7ED957;--green-deep:#9BE57B;--on-green:#0E2A47;--note:#3A3410;--note-ink:#FFF1A8}
 }
 :root[data-theme=dark]{color-scheme:dark;
-  --ink:#E9F3E4;--text:#D3E0CF;--muted:#9FB39A;--paper:#0E1711;--mist:#132018;--tint:#1B2E21;--line:#2A3F2F;
-  --green:#7ED957;--green-ink:#7ED957;--green-deep:#9BE57B;--on-green:#0B1A10;--note:#3A3410;--note-ink:#FFF1A8}
+  --ink:#F3F8FF;--text:#C9D6E5;--muted:#8DA2B8;--paper:#081627;--mist:#0C1F36;--tint:#10263F;--line:#1D3653;
+  --green:#7ED957;--green-ink:#7ED957;--green-deep:#9BE57B;--on-green:#0E2A47;--note:#3A3410;--note-ink:#FFF1A8}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:linear-gradient(180deg,var(--paper),var(--mist))}}
 :root[data-theme=dark] .hero{background:linear-gradient(180deg,var(--paper),var(--mist))}
 body{background:var(--paper)}
@@ -159,3 +159,14 @@ article.post p,article.post li{margin:0 0 12px}
   body.wte .wte-group input:checked+label{text-decoration:none;color:inherit}
 }
 @media print{body.wte-print-list main>section:not(#checklist){display:none!important}body.wte-print-list #checklist .lede{display:none}}
+
+/* Light/dark switch in the header (assets/site.js adds it on group pages). */
+.thm{appearance:none;flex:none;position:relative;width:60px;height:32px;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.thm::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:var(--green);transition:transform .25s}
+.thm svg{position:absolute;top:8px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;z-index:1}
+.thm .s{left:7px;color:#0E2A47}.thm .m{right:7px}
+:root[data-theme=dark] .thm::after{transform:translateX(28px)}
+:root[data-theme=dark] .thm .s{color:var(--muted)}:root[data-theme=dark] .thm .m{color:#0E2A47}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .thm::after{transform:translateX(28px)}:root:not([data-theme=light]) .thm .s{color:var(--muted)}:root:not([data-theme=light]) .thm .m{color:#0E2A47}}
+.hdr .thm{order:5;margin-left:4px}
+@media (max-width:1040px){.hdr .thm{order:0;margin-left:auto}}

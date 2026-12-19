@@ -1,4 +1,4 @@
-/* RB FinBuddy, the site's help assistant: a rule-based FAQ chat (no AI, no server). Gives short general answers on tax and the
+/* RBGPT (formerly RB FinBuddy), the site's help assistant: a rule-based FAQ chat (no AI, no server). Gives short general answers on tax and the
    group's other work, then hands over to a booking, the contact form or WhatsApp.
    Answers live in FAQ below; edit them there. Loaded by site.js on every page except the CA firm page. */
 (function () {
@@ -228,13 +228,13 @@
   if (wa) root.className = 'rbc--wa';
   root.innerHTML =
     '<div class="rbc-hi" hidden><button type="button" class="rbc-hi__x" aria-label="Dismiss">&times;</button>' +
-      '<b>Hello, I\'m RB FinBuddy.</b> Have a question on tax, GST, NRI or US filing? I can help.</div>' +
-    '<button class="rbc-fab" type="button" aria-expanded="false" aria-controls="rbc-box" aria-label="Chat with RB FinBuddy">' +
-      '<img src="' + face + '" alt="" width="56" height="56"><span>Ask <b>FinBuddy</b></span></button>' +
-    '<section class="rbc-box" id="rbc-box" role="dialog" aria-label="RB FinBuddy" hidden>' +
+      '<b>Hello, I\'m RBGPT.</b> Any issue? Let RBGPT handle it. Ask me about tax, GST, NRI or US filing.</div>' +
+    '<button class="rbc-fab" type="button" aria-expanded="false" aria-controls="rbc-box" aria-label="Chat with RBGPT">' +
+      '<img src="' + face + '" alt="" width="56" height="56"><span><b>RBGPT</b><small>Any issue? Let RBGPT handle it.</small></span></button>' +
+    '<section class="rbc-box" id="rbc-box" role="dialog" aria-label="RBGPT" hidden>' +
       '<header class="rbc-hd"><img class="rbc-av" src="' + face + '" alt="" width="44" height="44">' +
-        '<div><b>RB FinBuddy</b><small>RB Shah Group &middot; Rajkot &middot; Since 1990</small></div>' +
-        '<button type="button" class="rbc-x" aria-label="Close FinBuddy">&times;</button></header>' +
+        '<div><b>RBGPT</b><small>RB Shah Group &middot; Rajkot &middot; Since 1990</small></div>' +
+        '<button type="button" class="rbc-x" aria-label="Close RBGPT">&times;</button></header>' +
       '<div class="rbc-log" role="log" aria-live="polite"></div>' +
       '<form class="rbc-in" autocomplete="off"><label class="rbc-sr" for="rbc-q">Type your question</label>' +
         '<input id="rbc-q" type="text" maxlength="200" placeholder="Type a question, e.g. GST registration">' +
@@ -437,14 +437,14 @@
     if (on) {
       if (!log.childNodes.length) {
         if (st.log.length) { st.log.forEach(function (m) { add(m[0], m[1], false); }); lastYou = null; }
-        else menu('Hello, I\'m <b>RB FinBuddy</b> from RB Shah Group. I can answer common questions on tax, GST, NRI and US filings, funding and subsidies, and put you in touch with the right person. What is it about?');
+        else menu('Hello, I\'m <b>RBGPT</b> from RB Shah Group. Any issue? Let RBGPT handle it. I can answer common questions on tax, GST, NRI and US filings, funding and subsidies, and put you in touch with the right person. What is it about?');
       }
       if (!lastYou) log.scrollTop = log.scrollHeight;
       if (w.matchMedia && !w.matchMedia('(max-width:600px)').matches) inp.focus(); else box.focus();
     } else fab.focus();
   }
 
-  // A one-time hello from FinBuddy, a few seconds after the first page of a visit.
+  // A one-time hello from RBGPT, a few seconds after the first page of a visit.
   var hi = root.querySelector('.rbc-hi');
   function hideHi() { hi.hidden = true; try { sessionStorage.setItem('rbs-chat-hi', '1'); } catch (e) {} }
   var seen = false; try { seen = !!sessionStorage.getItem('rbs-chat-hi'); } catch (e) {}
