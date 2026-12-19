@@ -11,14 +11,25 @@
     "not_found_handling": "404-page",
     "run_worker_first": [
       "/api/*", "/admin", "/admin/*", "/media/*",
-      "/", "/insights", "/insights/*", "/services", "/us-tax-quote", "/sitemap.xml", "/rbs", "/rbs/*"
+      "/", "/insights", "/insights/*", "/services", "/us-tax-quote", "/sitemap.xml", "/rbs", "/rbs/*",
+      "/taxtalk/app", "/taxtalk/app/*", "/taxtalk/api/*"
     ]
   },
   // R2 bucket that stores uploaded CVs. Create it in Cloudflare (R2 > Create bucket) before merging.
-  "r2_buckets": [{ "binding": "CVS", "bucket_name": "rbs-cvs" }],
+  "r2_buckets": [
+    { "binding": "CVS", "bucket_name": "rbs-cvs" },
+    { "binding": "TAXTALK_DOCS", "bucket_name": "taxtalk-documents" }
+  ],
   // Admin content: prices, blog posts, services and uploaded images. The login password is the
   // ADMIN_PASSWORD secret, set in Cloudflare (Workers & Pages > rbs2-0 > Settings > Variables and secrets).
   "kv_namespaces": [{ "binding": "CONTENT", "id": "c25f00fdd7804e5a9c13d106777721ef" }],
+  // TaxTalk (/taxtalk/app/, worker/taxtalk.js): database, documents and password-reset email.
+  // Its tables are created automatically on first use. Secrets (Settings > Variables and secrets):
+  // TAXTALK_AUTH_SECRET (signs sign-in sessions and file links), ANTHROPIC_API_KEY, and optionally
+  // TAXTALK_ADMIN_EMAILS (comma-separated; these become CA admins when they sign up) and TAXTALK_MODEL.
+  // Until TAXTALK_AUTH_SECRET is set, /taxtalk/app/ redirects to the old Vercel app.
+  "d1_databases": [{ "binding": "TAXTALK_DB", "database_name": "taxtalk", "database_id": "966bc4ea-cd22-44be-8f4c-f701d3544eb5" }],
+  "send_email": [{ "name": "TAXTALK_EMAIL" }],
   // Needed by `wrangler preview`, which Workers Builds runs for non-production branches.
   "previews": {}
 }
