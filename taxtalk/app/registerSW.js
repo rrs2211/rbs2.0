@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/taxtalk/app/sw.js', { scope: '/taxtalk/app/' })})}

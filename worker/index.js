@@ -5,12 +5,14 @@
 //   a few public pages that pick up admin changes: home, /insights, /insights/<post>,
 //   /services, /us-tax-quote, /sitemap.xml and /media/<image> (worker/site.js)
 //   /rbs/                  TaskHub, served live from github.com/rrs2211/rbstasks (worker/taskhub.js)
+//   /taxtalk/app/, /taxtalk/api/*  the TaxTalk app and its server functions (worker/taxtalk.js)
 // The CV link is sent to Web3Forms by the browser with the rest of the application,
 // so the email to the office carries a private link instead of the file.
 
 import { adminApi, adminPage, isAuthed } from "./admin.js";
 import { json, hmac as sign, timingSafeEqual } from "./util.js";
 import { taskhub } from "./taskhub.js";
+import { taxtalk } from "./taxtalk.js";
 import { homePage, insightsPage, insightsChild, servicesPage, quotePage, sitemap, media } from "./site.js";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -27,6 +29,10 @@ export default {
     if (url.pathname === "/api/cv" && request.method === "POST") return upload(request, env, url);
     if (url.pathname.startsWith("/api/cv/") && request.method === "GET") return download(env, url);
     if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url);
+    if (url.pathname.startsWith("/taxtalk/api/") || url.pathname === "/taxtalk/app" || url.pathname.startsWith("/taxtalk/app/")) {
+      try { return await taxtalk(request, env, url); }
+      catch (e) { console.error("taxtalk failed", url.pathname, e && e.stack); return env.ASSETS.fetch(request); }
+    }
     if (url.pathname.startsWith("/api/")) return json({ success: false, message: "Not found" }, 404);
     if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
     try {
