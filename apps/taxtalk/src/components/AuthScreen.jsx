@@ -9,7 +9,12 @@ export default function AuthScreen({ onAuth }) {
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading]   = useState(false);
-  const [error, setError]       = useState('');
+  const [error, setError]       = useState(() => {
+    // A password-reset link that could not be used (expired or already used).
+    const e = sessionStorage.getItem('taxtalk-recovery-error');
+    if (e) sessionStorage.removeItem('taxtalk-recovery-error');
+    return e || '';
+  });
   const [message, setMessage]   = useState('');
 
   async function handleLogin(e) {
@@ -49,7 +54,7 @@ export default function AuthScreen({ onAuth }) {
     if (msg?.includes('Invalid login')) return 'Incorrect email or password. Please try again.';
     if (msg?.includes('Email not confirmed')) return 'Please verify your email first. Check your inbox.';
     if (msg?.includes('already registered')) return 'This email is already registered. Try logging in.';
-    if (msg?.includes('Password should')) return 'Password must be at least 6 characters.';
+    if (msg?.includes('Password should')) return 'Password must be at least 8 characters.';
     return msg || 'Something went wrong. Please try again.';
   }
 
@@ -144,7 +149,7 @@ export default function AuthScreen({ onAuth }) {
             <p style={{ fontSize:14, color:'#64748b', marginBottom:24 }}>Start filing your income tax return</p>
             {emailField}
             {passwordField}
-            <p style={{ fontSize:12, color:'#94a3b8', marginBottom:14, marginTop:-10 }}>Minimum 6 characters</p>
+            <p style={{ fontSize:12, color:'#94a3b8', marginBottom:14, marginTop:-10 }}>Minimum 8 characters</p>
             {error && <p style={{ fontSize:13, color:'#dc2626', marginBottom:12 }}>{error}</p>}
             {submitBtn('Create account')}
             <p style={{ textAlign:'center', marginTop:16, fontSize:13, color:'#64748b' }}>

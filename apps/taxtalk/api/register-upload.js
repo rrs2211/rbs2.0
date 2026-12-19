@@ -1,3 +1,4 @@
+import { objectExists } from './lib/r2.js';
 import { setCORSHeaders, handleOptions, getAuthUser, getSupabaseAdmin } from './lib/helpers.js';
 
 export default async function handler(req, res) {
@@ -17,6 +18,10 @@ export default async function handler(req, res) {
   // Security: key must belong to this user
   if (!key.startsWith(`tax-documents/${user.id}/`)) {
     return res.status(403).json({ message: 'Invalid storage key' });
+  }
+
+  if (!(await objectExists(key))) {
+    return res.status(400).json({ message: 'The file did not arrive. Please upload it again.' });
   }
 
   const supabase = getSupabaseAdmin();

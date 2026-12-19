@@ -1,5 +1,5 @@
 // api/extract-cg.js — Capital gains transaction extraction from broker documents
-import { getPresignedUrl } from './lib/r2.js';
+import { readObject } from './lib/r2.js';
 import { setCORSHeaders, handleOptions, getAuthUser, getSupabaseAdmin, toBase64 } from './lib/helpers.js';
 
 const SYSTEM = `You are a specialized Indian capital gains tax extraction engine.
@@ -59,8 +59,7 @@ export default async function handler(req, res) {
   if (doc.returns?.user_id !== user.id) return res.status(403).json({ message: 'Access denied' });
 
   try {
-    const signedUrl = await getPresignedUrl(doc.storage_path, 120);
-    const fileRes   = await fetch(signedUrl);
+    const fileRes   = await readObject(doc.storage_path);
     const buffer    = await fileRes.arrayBuffer();
     const base64    = toBase64(buffer);
     const ext       = (doc.original_name || '').toLowerCase();
@@ -74,7 +73,7 @@ export default async function handler(req, res) {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
+        model: process.env.TAXTALK_MODEL || 'claude-sonnet-4-6',
         max_tokens: 4096,
         system: SYSTEM,
         messages: [{

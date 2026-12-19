@@ -1,4 +1,4 @@
-import { getPresignedUrl } from './lib/r2.js';
+import { readObject } from './lib/r2.js';
 import { setCORSHeaders, handleOptions, getAuthUser, getSupabaseAdmin, checkRateLimit, toBase64 } from './lib/helpers.js';
 
 
@@ -218,8 +218,7 @@ export default async function handler(req, res) {
   try {
     await supabase.from('documents').update({ extraction_status: 'processing' }).eq('id', documentId);
 
-    const signedUrl = await getPresignedUrl(doc.storage_path, 120);
-    const fileRes   = await fetch(signedUrl);
+    const fileRes   = await readObject(doc.storage_path);
     if (!fileRes.ok) throw new Error(`Storage fetch failed: ${fileRes.status}`);
 
     const buffer  = await fileRes.arrayBuffer();
@@ -238,7 +237,7 @@ export default async function handler(req, res) {
         'anthropic-beta':  'prompt-caching-2024-07-31',
       },
       body: JSON.stringify({
-        model:      'claude-sonnet-4-6',
+        model: process.env.TAXTALK_MODEL || 'claude-sonnet-4-6',
         max_tokens: 4096,
         system: [{ type:'text', text:SYSTEM, cache_control:{ type:'ephemeral' } }],
         messages: [{

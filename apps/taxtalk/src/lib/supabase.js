@@ -1,22 +1,9 @@
-import { createClient } from '@supabase/supabase-js';
+// Data and sign-in now live on the rbshah.co.in Cloudflare worker (D1 + R2).
+// cfclient.js keeps the supabase-js call shape, so the rest of this file and
+// the screens are unchanged. The export keeps its old name for that reason.
+import { createClient } from './cfclient.js';
 
-// On rbshah.co.in the Cloudflare worker writes the public Supabase URL and anon key
-// into index.html (window.__TAXTALK_CONFIG__) from its own settings, so the build
-// carries no keys. A local .env with VITE_ values still works for `npm run dev`.
-const runtime = (typeof window !== 'undefined' && window.__TAXTALK_CONFIG__) || {};
-const supabaseUrl = runtime.supabaseUrl || import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = runtime.supabaseAnonKey || import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase URL or anon key (worker settings SUPABASE_URL / SUPABASE_ANON_KEY)');
-}
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-  },
-});
+export const supabase = createClient();
 
 // ─── Auth helpers (Email) ────────────────────────────────────
 

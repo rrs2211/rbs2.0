@@ -38,3 +38,4 @@ coverage/
 tmp/
 temp/
 tests/e2e/shots/
+tests/e2e/.admin-token

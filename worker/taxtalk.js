@@ -1,10 +1,10 @@
 // TaxTalk, the ITR filing app, at /taxtalk/app/ (the /taxtalk page itself stays a plain static page).
 //   /taxtalk/app/*         the built app (taxtalk/app/, made by apps/taxtalk: npm run build)
 //   /taxtalk/api/<name>    its server functions (worker/taxtalk-api.js, made by npm run build:api)
-// The app's public Supabase URL and anon key are written into its index.html from the worker
-// settings, so nothing secret or environment-specific is baked into the build.
-// Until SUPABASE_URL and SUPABASE_ANON_KEY are set on this worker, /taxtalk/app/ sends people
-// to the older Vercel copy, so the button on the TaxTalk page never leads to a broken app.
+// Everything runs on Cloudflare: D1 database TAXTALK_DB, R2 bucket TAXTALK_DOCS, sign-in on this
+// worker (secret TAXTALK_AUTH_SECRET) and Claude through ANTHROPIC_API_KEY. No Supabase, no Vercel.
+// Until TAXTALK_AUTH_SECRET is set, /taxtalk/app/ sends people to the older Vercel copy, so the
+// button on the TaxTalk page never leads to a broken app.
 
 import { handleTaxTalkApi } from "./taxtalk-api.js";
 
@@ -34,13 +34,7 @@ export async function taxtalk(request, env, url) {
   if (!ready(env)) return Response.redirect(VERCEL_APP, 302);
   const shell = await env.ASSETS.fetch(new Request(`${url.origin}${APP}`, request));
   if (!shell.ok) return shell;
-  const config = JSON.stringify({ supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY })
-    .replace(/</g, "\\u003c");
-  const html = (await shell.text()).replace(
-    "<!--taxtalk-config-->",
-    `<script>window.__TAXTALK_CONFIG__=${config}</script>`
-  );
-  return new Response(html, {
+  return new Response(shell.body, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-cache",
@@ -54,5 +48,5 @@ export async function taxtalk(request, env, url) {
 }
 
 function ready(env) {
-  return Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY);
+  return Boolean(env.TAXTALK_AUTH_SECRET && env.TAXTALK_DB && env.TAXTALK_DOCS);
 }

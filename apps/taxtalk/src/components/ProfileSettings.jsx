@@ -4,8 +4,8 @@ import { changePassword, updateProfile } from '../lib/supabase.js';
 import { Button, Card } from './UI.jsx';
 import KYCScreen from './KYCScreen.jsx';
 
-export default function ProfileSettings({ user, profile, onUpdate, onClose }) {
-  const [tab, setTab]           = useState('profile'); // 'profile' | 'password'
+export default function ProfileSettings({ user, profile, onUpdate, onClose, initialTab = 'profile' }) {
+  const [tab, setTab]           = useState(initialTab); // 'profile' | 'password'
   const [showKYC, setShowKYC]   = useState(false);
 
   // Password tab

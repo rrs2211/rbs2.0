@@ -1,4 +1,5 @@
-// End-to-end browser test of the built TaxTalk app against a MOCK Supabase backend.
+// End-to-end browser test of the built TaxTalk app against the REAL site worker
+// (`npx wrangler dev`: local D1 database and R2 bucket). Only the AI calls are mocked.
 // Usage: node e2e.cjs <scenario>
 //   A  client with complete profile: skip prev-ITR -> skip AIS  (must NOT ask for name/PAN/DOB)
 //   B  CA-role user with EMPTY identity: identity chat -> skip AIS (must ask each once, then continue to income type)
@@ -6,37 +7,52 @@
 const { chromium } = require('playwright');
 const path = require('path');
 
-const SUPA = 'https://mock.supabase.co';
 // App URL: the site worker (`npx wrangler dev` in the repo root) serves it at /taxtalk/app/.
 const BASE = process.env.BASE_URL || 'http://localhost:8787/taxtalk/app';
 const ORIGIN = new URL(BASE).origin;
-const UID  = '11111111-1111-4111-8111-111111111111';
-const RID  = '22222222-2222-4222-8222-222222222222';
 const SHOTS = path.join(__dirname, 'shots');
 require('fs').mkdirSync(SHOTS, { recursive: true });
 
-const b64u = o => Buffer.from(JSON.stringify(o)).toString('base64url');
-function fakeJwt() {
-  const now = Math.floor(Date.now() / 1000);
-  return `${b64u({ alg: 'HS256', typ: 'JWT' })}.${b64u({ sub: UID, aud: 'authenticated', role: 'authenticated', email: 'jig@example.com', exp: now + 36000, iat: now })}.sig`;
+const API = ORIGIN + '/taxtalk/api';
+const ADMIN = { email: 'ca@example.com', password: 'e2e-admin-pass' }; // must be in TAXTALK_ADMIN_EMAILS (.dev.vars)
+const TOKEN_FILE = path.join(__dirname, '.admin-token');
+
+async function post(p, body, token) {
+  const r = await fetch(`${API}/${p}`, { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`${p}: ${r.status} ${JSON.stringify(j)}`);
+  return j;
+}
+async function db(token, q) {
+  const j = await post('db', { op: 'select', select: '*', filters: [], or: [], order: [], ...q }, token);
+  if (j.error) throw new Error(`db ${q.table}: ${JSON.stringify(j.error)}`);
+  return j.data;
+}
+async function adminToken() {
+  const fs = require('fs');
+  try { const t = fs.readFileSync(TOKEN_FILE, 'utf8'); await post('auth/session', {}, t); return t; } catch (_) { /* sign in below */ }
+  let s;
+  try { s = (await post('auth/signup', ADMIN)).session; } catch (_) { s = (await post('auth/login', ADMIN)).session; }
+  fs.writeFileSync(TOKEN_FILE, s.access_token);
+  return s.access_token;
 }
 
-function makeState(scn) {
-  const base = {
-    id: UID, email: 'jig@example.com', full_name: 'JIGNESH SAGPARIA', pan: 'ARAPS4753R', dob: '1985-04-12',
-    phone: '9999999999', role: 'client', terms_accepted: true, kyc_complete: true, identity_locked: true,
-  };
-  const profile = scn === 'K' ? { ...base, full_name: { bad: 1 } } : scn.startsWith('B')
-    ? { id: UID, email: 'jig@example.com', full_name: null, pan: null, dob: null, phone: null, role: 'ca_staff', terms_accepted: true, kyc_complete: false, identity_locked: false }
-    : base;
-  const convRows = scn === 'C' ? [1, 2, 3, 4, 5].map(i => ({
-    id: 'c' + i, return_id: RID, user_id: UID, role: 'user', content: `earlier message ${i}`, step: 'form16', created_at: new Date(Date.now() - 1000 * (10 - i)).toISOString(),
-  })) : [];
-  return {
-    profile,
-    ret: { id: RID, user_id: UID, assessment_year: '2026-27', status: 'in_progress', extracted_data: {}, profile: null, computation: null, created_at: new Date().toISOString() },
-    convRows, log: [],
-  };
+// A fresh client account per run, with the profile / return / chat history the scenario needs.
+async function seed(scn) {
+  const admin = await adminToken();
+  const session = (await post('auth/signup', { email: `e2e-${scn.toLowerCase()}-${Date.now()}@example.com`, password: 'e2e-pass-123' })).session;
+  const uid = session.user.id;
+  const profile = scn.startsWith('B')
+    ? { role: 'ca_staff', full_name: null, pan: null, dob: null, phone: null, terms_accepted: true, kyc_complete: false, identity_locked: false }
+    : { full_name: 'JIGNESH SAGPARIA', pan: 'ARAPS4753R', dob: '1985-04-12', phone: '9999999999', terms_accepted: true, kyc_complete: true, identity_locked: true };
+  await db(admin, { table: 'profiles', op: 'update', values: profile, filters: [['id', 'eq', uid]] });
+  const [ret] = await db(session.access_token, { table: 'returns', op: 'insert', values: { user_id: uid, assessment_year: '2026-27' }, returning: true });
+  if (scn === 'C') {
+    for (let i = 1; i <= 5; i++) {
+      await db(session.access_token, { table: 'conversations', op: 'insert', values: { return_id: ret.id, user_id: uid, role: 'user', content: `earlier message ${i}`, step: 'form16' } });
+    }
+  }
+  return { admin, session, uid, rid: ret.id, log: [] };
 }
 
 const EXTRACTS = {
@@ -52,68 +68,38 @@ const EXTRACTS = {
 };
 
 async function run(scn) {
-  const st = makeState(scn);
+  const st = await seed(scn);
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 420, height: 860 } });
   const errors = [];
+  const getProfile = () => db(st.admin, { table: 'profiles', filters: [['id', 'eq', st.uid]], single: 'single' });
 
-  await ctx.addInitScript(({ jwt, uid }) => {
-    const now = Math.floor(Date.now() / 1000);
-    localStorage.setItem('sb-mock-auth-token', JSON.stringify({
-      access_token: jwt, token_type: 'bearer', expires_in: 36000, expires_at: now + 36000, refresh_token: 'rt',
-      user: { id: uid, aud: 'authenticated', role: 'authenticated', email: 'jig@example.com', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() },
-    }));
+  await ctx.addInitScript(({ session }) => {
+    localStorage.setItem('taxtalk-session', JSON.stringify(session));
     localStorage.setItem('taxtalk_lang', 'en');
-  }, { jwt: fakeJwt(), uid: UID });
+  }, { session: st.session });
 
-  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' };
-
-  await ctx.route(`${SUPA}/**`, async route => {
-    const req = route.request();
-    const url = new URL(req.url());
-    const p = url.pathname;
-    const method = req.method();
-    if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-    const accept = req.headers()['accept'] || '';
-    const wantsObj = accept.includes('vnd.pgrst.object');
-    const send = (status, body, extra = {}) => route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json', ...extra }, body: body === undefined ? '' : JSON.stringify(body) });
-    const rows = (arr) => wantsObj ? (arr.length === 1 ? send(200, arr[0]) : send(406, { code: 'PGRST116', details: `The result contains ${arr.length} rows`, hint: null, message: 'JSON object requested, multiple (or no) rows returned' })) : send(200, arr);
-    st.log.push(`${method} ${p}${url.search.slice(0, 90)}`);
-
-    if (p.startsWith('/auth/v1/user')) return send(200, { id: UID, aud: 'authenticated', role: 'authenticated', email: 'jig@example.com' });
-    if (p.startsWith('/auth/v1/')) return send(200, {});
-    if (p.startsWith('/rest/v1/rpc/')) return send(200, true);
-
-    const table = p.replace('/rest/v1/', '');
-    let body = {}; try { body = JSON.parse(req.postData() || '{}'); } catch (_) { /* ignore */ }
-
-    if (table === 'profiles') {
-      if (method === 'GET') return rows([st.profile]);
-      if (method === 'PATCH') {
-        const needsUnlocked = url.search.includes('identity_locked=eq.false');
-        if (needsUnlocked && st.profile.identity_locked) return send(406, { code: 'PGRST116', details: 'The result contains 0 rows', hint: null, message: 'JSON object requested, multiple (or no) rows returned' });
-        st.profile = { ...st.profile, ...body };
-        return rows([st.profile]);
-      }
+  ctx.on('request', (req) => {
+    if (req.url().startsWith(API)) {
+      let t = ''; try { t = JSON.parse(req.postData() || '{}').table || ''; } catch (_) { /* not JSON */ }
+      st.log.push(`${req.method()} ${new URL(req.url()).pathname} ${t}`);
     }
-    if (table === 'returns') {
-      if (method === 'GET') return rows([st.ret]);
-      if (method === 'POST') return send(201, wantsObj ? st.ret : [st.ret]);
-      if (method === 'PATCH') { st.ret = { ...st.ret, ...body }; return rows([st.ret]); }
-    }
-    if (table === 'conversations') {
-      if (method === 'GET') return send(200, st.convRows);
-      if (method === 'POST') { st.convRows.push({ ...body, id: 'n' + st.convRows.length, created_at: new Date().toISOString() }); return send(201, undefined); }
-    }
-    if (method === 'GET') return send(200, wantsObj ? {} : []);
-    return send(201, undefined);
   });
 
-  await ctx.route(`${ORIGIN}/taxtalk/api/**`, async route => {
+  // Scenario K: hand the app a malformed profile, to prove the crash screen appears.
+  if (scn === 'K') {
+    await ctx.route(`${API}/db`, async (route) => {
+      const q = JSON.parse(route.request().postData() || '{}');
+      const res = await route.fetch();
+      const body = await res.json();
+      if (q.table === 'profiles' && q.op === 'select' && body.data && !Array.isArray(body.data)) body.data.full_name = { bad: 1 };
+      return route.fulfill({ response: res, json: body });
+    });
+  }
+
+  // The AI calls are the only mocked part.
+  await ctx.route(/\/taxtalk\/api\/(extract|extract-cg|chat|chat-parse)$/, async route => {
     const u = new URL(route.request().url());
-    st.log.push(`API ${route.request().method()} ${u.pathname}`);
-    if (u.pathname === '/taxtalk/api/upload-url') return route.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ uploadUrl: 'https://mock-r2.test/upload/k1', key: 'k1' }) });
-    if (u.pathname === '/taxtalk/api/register-upload') return route.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ document: { id: 'doc1', doc_type: 'x' } }) });
     if (u.pathname === '/taxtalk/api/extract') {
       const kind = st.nextExtract || 'ais';
       st.log.push('EXTRACT as ' + kind);
@@ -125,10 +111,6 @@ async function run(scn) {
       }) });
     }
     return route.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ extracted: {}, message: 'ok' }) });
-  });
-  await ctx.route('https://mock-r2.test/**', route => {
-    const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
-    return route.fulfill({ status: route.request().method() === 'OPTIONS' ? 204 : 200, headers: h, body: '' });
   });
   // Block external fonts etc.
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -184,8 +166,9 @@ async function run(scn) {
     check('rejects impossible date (31/02)', await sawText(/does not look right/i));
     await typeSend('25/12/1985');
     check('identity saved & locked', await sawText(/Identity saved and locked/i, 9000));
-    check('profile DOB stored as ISO YYYY-MM-DD', st.profile.dob === '1985-12-25', `dob=${st.profile.dob}`);
-    check('profile marked kyc_complete + locked', st.profile.kyc_complete === true && st.profile.identity_locked === true);
+    const prof = await getProfile();
+    check('profile DOB stored as ISO YYYY-MM-DD', prof.dob === '1985-12-25', `dob=${prof.dob}`);
+    check('profile marked kyc_complete + locked', prof.kyc_complete === true && prof.identity_locked === true);
     check('AIS step shown after identity (normal path)', await sawText(/Upload AIS \/ Form 26AS/, 9000));
     await shot('2_ais');
     const before = await text();
@@ -218,7 +201,7 @@ async function run(scn) {
     await shot('2_after');
     const t = await text();
     console.log('TAIL:', t.slice(-700));
-    console.log('profile state:', JSON.stringify(st.profile));
+    console.log('profile state:', JSON.stringify(await getProfile()));
   }
 
   if (scn === 'D') {
@@ -316,8 +299,8 @@ async function run(scn) {
     check('review screen shown', await sawText(/Review your return/i, 14000));
     await clickBtn(/Confirm & send to CA/i);
     check('submit to CA succeeds ("Done! Your return is with the CA team")', await sawText(/Your return is with the CA team/i, 10000));
-    const q = st.log.filter(l => /ca_queue/.test(l));
-    check('a CA-queue entry was created', q.length > 0, q.join(' | ').slice(0, 80));
+    const q = await db(st.admin, { table: 'ca_queue', filters: [['return_id', 'eq', st.rid]] });
+    check('a CA-queue entry was created', q.length === 1, `rows=${q.length}`);
     await shot('1_submitted');
   }
 

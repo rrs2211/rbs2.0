@@ -87,6 +87,11 @@ export default function App() {
   }
 
   if (auth.loading) return <Spinner/>;
+  // Arrived from a password-reset email: ask for the new password first.
+  if (auth.user && sessionStorage.getItem('taxtalk-recovery') === '1') {
+    const done = () => { sessionStorage.removeItem('taxtalk-recovery'); setShowProfile(false); auth.refreshProfile(); };
+    return <ProfileSettings user={auth.user} profile={auth.profile} initialTab="password" onUpdate={done} onClose={done}/>;
+  }
   if (!auth.user)   return <AuthScreen onAuth={{ signIn: auth.signIn, signUp: auth.signUp, forgotPassword: auth.forgotPassword }}/>;
 
   // Show consent gate for new users who haven't accepted terms yet
