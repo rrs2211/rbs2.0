@@ -23,13 +23,13 @@
   // Admin content: prices, blog posts, services and uploaded images. The login password is the
   // ADMIN_PASSWORD secret, set in Cloudflare (Workers & Pages > rbs2-0 > Settings > Variables and secrets).
   "kv_namespaces": [{ "binding": "CONTENT", "id": "c25f00fdd7804e5a9c13d106777721ef" }],
-  // TaxTalk (/taxtalk/app/, worker/taxtalk.js): database, documents and password-reset email.
+  // TaxTalk (/taxtalk/app/, worker/taxtalk.js): database and documents.
   // Its tables are created automatically on first use. Secrets (Settings > Variables and secrets):
   // TAXTALK_AUTH_SECRET (signs sign-in sessions and file links), ANTHROPIC_API_KEY, and optionally
-  // TAXTALK_ADMIN_EMAILS (comma-separated; these become CA admins when they sign up) and TAXTALK_MODEL.
+  // TAXTALK_ADMIN_EMAILS (comma-separated; these become CA admins when they sign up), TAXTALK_MODEL,
+  // and RESEND_API_KEY (free Resend account) for password-reset emails, sent from TAXTALK_EMAIL_FROM.
   // Until TAXTALK_AUTH_SECRET is set, /taxtalk/app/ redirects to the old Vercel app.
   "d1_databases": [{ "binding": "TAXTALK_DB", "database_name": "taxtalk", "database_id": "966bc4ea-cd22-44be-8f4c-f701d3544eb5" }],
-  "send_email": [{ "name": "TAXTALK_EMAIL" }],
   // Needed by `wrangler preview`, which Workers Builds runs for non-production branches.
   "previews": {}
 }
