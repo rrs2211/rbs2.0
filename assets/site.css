@@ -172,3 +172,35 @@ article.post p,article.post li{margin:0 0 12px}
 @media (max-width:1040px){.hdr .thm{order:0;margin-left:auto}}
 /* Headings: Fraunces (serif) on every page, body in Plus Jakarta Sans (set by --sans in each page). */
 .site h1,.site h2{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+
+/* Timelines, do's and don'ts, FAQ expand-all, profile cards (Dec 2026) */
+.tline{list-style:none;margin:0;padding:0;border-left:2px solid var(--green-ink);display:flex;flex-direction:column;gap:22px;max-width:900px}
+.tline li{position:relative;padding-left:26px}
+.tline li::before{content:"";position:absolute;left:-7px;top:.35em;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--green-ink)}
+.tline .when{display:block;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green-ink);margin-bottom:2px}
+.tline b{display:block;color:var(--ink)}
+.tline span.d{color:var(--muted)}
+.dodont{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.4vw,28px)}
+.dodont>div{border:1px solid var(--line);background:var(--paper);padding:clamp(20px,2.6vw,30px)}
+.dodont h3{margin:0 0 12px;display:flex;gap:10px;align-items:center}
+.dodont ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.dodont li{padding-left:26px;position:relative}
+.dodont .do li::before{content:"\2713";position:absolute;left:0;top:0;color:var(--green-ink);font-weight:800}
+.dodont .dont li::before{content:"\2715";position:absolute;left:2px;top:0;color:#B4232A;font-weight:800}
+.xnote{margin-top:clamp(18px,2.4vw,28px);border-left:4px solid var(--green-ink);background:var(--mist);padding:18px 22px;max-width:900px}
+.xnote p{margin:0}.xnote p+p{margin-top:8px}
+.xnote .by{font-size:.85rem;color:var(--muted)}
+@media (max-width:760px){.dodont{grid-template-columns:minmax(0,1fr)}}
+.faqbar{display:flex;gap:10px;margin:0 0 6px;max-width:900px;justify-content:flex-end}
+.faqbar button{font:inherit;font-size:.85rem;font-weight:700;background:none;border:1px solid var(--line);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+.faqbar button:hover{border-color:var(--green-ink);color:var(--green-ink)}
+.faqnav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.faqnav a{border:1px solid var(--line);padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.9rem}
+.faqh{margin:clamp(30px,4vw,48px) 0 10px;font-size:1.25rem}
+.prof{display:grid;grid-template-columns:120px minmax(0,1fr);gap:clamp(18px,3vw,36px);border-top:2px solid var(--green-ink);padding-top:24px}
+.prof .ini{width:110px;height:110px;border-radius:50%;background:var(--paper);border:2px solid var(--green);color:var(--green-ink);display:grid;place-items:center;font-weight:700;font-size:1.8rem}
+.prof .role{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green-ink)}
+.prof h3{margin:4px 0 2px}.prof .cred{color:var(--muted);margin:0 0 12px}
+.prof dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 18px;margin:12px 0 0}
+.prof dt{font-weight:700;color:var(--ink)}.prof dd{margin:0}
+@media (max-width:640px){.prof{grid-template-columns:minmax(0,1fr)}.prof dl{grid-template-columns:minmax(0,1fr)}.prof dt{margin-top:6px}}

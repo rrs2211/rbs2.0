@@ -144,6 +144,13 @@
     dd.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); btn.focus(); } });
     d.addEventListener('click', function (e) { if (!dd.contains(e.target)) set(false); });
   });
+  // FAQ lists: "Expand all" / "Collapse all" buttons (.faqbar [data-faq]) open or close every answer in the next .faq list(s) on the page.
+  Array.prototype.forEach.call(d.querySelectorAll('.faqbar [data-faq]'), function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('data-faq') === 'open', scope = b.closest('[data-faqscope]') || d;
+      Array.prototype.forEach.call(scope.querySelectorAll('.faq details'), function (x) { x.open = open; });
+    });
+  });
   // Help assistant (assets/chat.js): a rule-based FAQ chat on every page except the CA firm page.
   if (!/chartered-accountants/.test(location.pathname) && !d.body.hasAttribute('data-nochat')) {
     var cs = d.createElement('script'), me = d.currentScript && d.currentScript.src;
