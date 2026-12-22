@@ -214,8 +214,6 @@
         faqBox.appendChild(row);
       }
       (p.faq || []).forEach(function (x) { faqRow(x.q, x.a); });
-      f.sources = h('textarea', { rows: 3, placeholder: 'CBDT circular 12/2026 | https://incometaxindia.gov.in/…' });
-      f.sources.value = (p.sources || []).map(function (s) { return (s.label || '') + ' | ' + s.url; }).join('\n');
 
 
       function collect() {
@@ -233,7 +231,7 @@
           image: p.image, stat: f.stat.value.trim(), statlabel: f.statlabel.value.trim(), short: f.short.value.trim(),
           keypoints: lines(f.keypoints), body: ed.innerHTML, help: lines(f.help), helplink: f.helplink.value,
           faq: [].map.call(faqBox.children, function (r) { var i = r.querySelectorAll('input'); return { q: i[0].value.trim(), a: i[1].value.trim() }; }).filter(function (x) { return x.q && x.a; }),
-          sources: lines(f.sources).map(function (l) { var k = l.lastIndexOf('|'); return k < 0 ? { label: '', url: l } : { label: l.slice(0, k).trim(), url: l.slice(k + 1).trim() }; })
+          sources: p.sources || [] // kept from older posts, not shown on the site
         };
       }
       function save(after) {
@@ -286,8 +284,7 @@
 
       form.appendChild(h('div', { className: 'card' },
         h('h2', { text: 'Questions people ask (optional)' }), faqBox,
-        h('button', { type: 'button', text: 'Add a question', on: { click: function () { faqRow('', ''); markDirty(); } } }),
-        field('Sources (optional)', f.sources, 'one per line: name | link')));
+        h('button', { type: 'button', text: 'Add a question', on: { click: function () { faqRow('', ''); markDirty(); } } })));
       app.appendChild(form);
     }, fail);
   }
