@@ -195,8 +195,8 @@ function RegimeCard({ label, data, regime, selected, better, onSelect }) {
         ...(sc>0      ?[{ l:'Surcharge',           v:formatINR(sc) }]:[]),
         { l:'Tax + 4% cess',     v:formatINR(tax), bold:true },
       ].map((r,i) => (
-        <div key={i} style={{ display:'flex', justifyContent:'space-between', fontSize:12, padding:'3px 0', borderBottom:'0.5px solid var(--border)', color:r.bold?'var(--text-primary)':'var(--text-secondary)', fontWeight:r.bold?700:400 }}>
-          <span>{r.l}</span><span style={{ color:r.bold?(selected?'var(--brand)':'var(--text-primary)'):'inherit' }}>{r.v}</span>
+        <div key={i} style={{ display:'flex', flexWrap:'wrap', columnGap:6, justifyContent:'space-between', fontSize:12, padding:'3px 0', borderBottom:'0.5px solid var(--border)', color:r.bold?'var(--text-primary)':'var(--text-secondary)', fontWeight:r.bold?700:400 }}>
+          <span>{r.l}</span><span style={{ whiteSpace:'nowrap', marginLeft:'auto', color:r.bold?(selected?'var(--brand)':'var(--text-primary)'):'inherit' }}>{r.v}</span>
         </div>
       ))}
       <div style={{ marginTop:8, paddingTop:6, borderTop:'1px solid var(--border)', fontSize:13, fontWeight:600 }}>
@@ -323,7 +323,7 @@ function ComputationCard({ initialData, initialInputs, aisFlags, onApprove, subm
             <div style={{ fontSize:13, fontWeight:600, marginBottom:2 }}>{refund>0?'🎉 Refund due':balance>0?'⚠️ Self-assessment tax to pay':'✅ No balance due'}</div>
             <div style={{ fontSize:11, color:'var(--text-muted)' }}>{regime==='old'?'Old':'New'} regime · Std deduction ₹75,000</div>
           </div>
-          <div style={{ fontSize:24, fontWeight:700, color:refund>0?'var(--success)':balance>0?'var(--warn)':'var(--text-muted)' }}>
+          <div style={{ whiteSpace:'nowrap', paddingLeft:8, fontSize:24, fontWeight:700, color:refund>0?'var(--success)':balance>0?'var(--warn)':'var(--text-muted)' }}>
             {refund>0?formatINR(refund):balance>0?formatINR(balance):'₹0'}
           </div>
         </div>
