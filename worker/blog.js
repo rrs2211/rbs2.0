@@ -131,8 +131,6 @@ function article(p) {
   );
   const faq = (p.faq || []).filter((f) => f && f.q && f.a);
   if (faq.length) out.push(`<h2 id="faq">Questions people ask</h2><div class="faq">${faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>`);
-  const src = (p.sources || []).filter((s) => s && s.url && /^https?:\/\//i.test(s.url));
-  if (src.length) out.push(`<div class="srcs"><h3>Sources</h3><ul>${src.map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.label || s.url)}</a></li>`).join("")}</ul></div>`);
   out.push(`<p class="note">General information as of ${esc(longDate(p.date))}, not advice on your facts. Laws and rates change; check the current position before you act. See our <a href="../policies#disclaimer">disclaimer</a>.</p>`);
   return out.join("\n");
 }
