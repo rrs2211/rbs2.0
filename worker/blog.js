@@ -46,7 +46,7 @@ export function imageUrl(p, prefix) {
 // A post card in the same markup as the static ones. prefix is the path to /insights/ from the page.
 export function card(p, prefix) {
   return (
-    `<a class="pcard" href="${prefix}${p.slug}" data-cat="${esc(p.tag)}"><img src="${esc(imageUrl(p, prefix))}" width="1200" height="630" alt="" loading="lazy">` +
+    `<a class="pcard" href="${prefix}${p.slug}" data-cat="${esc(p.tag)}"><img src="${esc(imageUrl(p, prefix))}" width="1200" height="630" alt="${esc(p.title)}" loading="lazy">` +
     `<div class="pc-b"><span class="tag">${esc(p.tag)}</span><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p></div></a>`
   );
 }
