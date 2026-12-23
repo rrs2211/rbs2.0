@@ -1,9 +1,10 @@
+@font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(fonts/caveat-700-latin.woff2) format("woff2")}
 /* Home page welcome (index.html): door intro, hello hero with the desk scene, "What we do"
    and "Find your path". Colours come from the page tokens, so light and dark both work. */
 .site{--hh-blue:#1E5AA8;--hh-wall:#EEF6FF;--hh-desk:#C98B5A;--hh-desk2:#A86D42;--hh-card:#FFFFFF;--hh-soft:rgba(126,217,87,.18);--hh-shadow:0 14px 40px rgba(14,42,71,.10)}
 :root[data-theme=dark] .site{--hh-blue:#7DB3F7;--hh-wall:#0F2741;--hh-desk:#7A5234;--hh-desk2:#5C3C25;--hh-card:#10263F;--hh-soft:rgba(126,217,87,.14);--hh-shadow:0 18px 44px rgba(0,0,0,.45)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .site{--hh-blue:#7DB3F7;--hh-wall:#0F2741;--hh-desk:#7A5234;--hh-desk2:#5C3C25;--hh-card:#10263F;--hh-soft:rgba(126,217,87,.14);--hh-shadow:0 18px 44px rgba(0,0,0,.45)}}
-.site .hh-serif,.site .hh h1,.site .hh-s h2{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.015em}
+.site .hh-serif,.site .hh h1,.site .hh-s h2{font-family:Fraunces,"Fraunces Fallback","Fraunces Android",Georgia,serif;font-weight:500;letter-spacing:-.015em}
 .hh-hand{font-family:Caveat,cursive;font-weight:700;color:var(--hh-blue)}
 
 /* Door intro: shown once per visit. The head script adds html.hh-play. */
@@ -65,7 +66,7 @@ html.hh-play .hh-note,html.hh-play .hh-bubble{opacity:0;animation:none}
 .hh-o small{display:block;margin-top:8px;font-weight:700;color:var(--hh-blue);font-size:.85rem}
 .hh-ca{margin-top:22px;font-size:.95rem;color:var(--muted)}
 .hh-facts{display:flex;flex-wrap:wrap;gap:clamp(20px,5vw,64px);margin-top:40px;color:var(--muted)}
-.hh-facts b{display:block;font-family:Fraunces,Georgia,serif;font-weight:500;font-size:2.6rem;color:var(--ink);line-height:1}.hh-facts b i{font-style:normal;color:var(--green)}
+.hh-facts b{display:block;font-family:Fraunces,"Fraunces Fallback","Fraunces Android",Georgia,serif;font-weight:500;font-size:2.6rem;color:var(--ink);line-height:1}.hh-facts b i{font-style:normal;color:var(--green)}
 .hh-path{background:var(--mist)}
 .hh-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
 .hh-tabs button{font:inherit;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:var(--hh-card);color:var(--ink);padding:12px 18px;border-radius:999px;min-height:44px}
