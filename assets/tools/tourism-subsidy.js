@@ -148,6 +148,8 @@
       row('Capital subsidy', slabWork(u, inv), s);
       o.tranche = s;
       if (!u.tr) o.notes.push('The four-year payment schedule in the policy names most units but not this one. We show the same schedule; confirm it with the Commissionerate of Tourism.');
+      if (i.type === 'houseboat') o.notes.push('Houseboats are also listed as tourism boats, which are capped at ₹15 lakh each. Ask for your category in writing before you order.');
+      if (u.land) o.notes.push('A petrol pump adding a wayside amenity needs the full land area on top of the pump, and prior approval. The pump itself does not count.');
       var isNew = i.kindp !== 'exp';
       if (n('stamp')) {
         if (isNew) row('Stamp duty and registration fee', '100%, first land transaction only', n('stamp'));
@@ -189,6 +191,7 @@
       if (o.status === 'no') return finish();
       var v = Math.min(0.25 * sp, u.cap);
       row(u.film ? 'Film subsidy' : 'Capital subsidy', slabWork(u, sp), v);
+      if (u.film && i.type !== 'feature' && v > 1.5 * CR) o.notes.push('Confirm the cap in writing. The policy resolution gives ₹5 crore, but the government\'s highlights booklet shows ₹1.5 crore for films other than feature films.');
       if (u.film) o.notes.push('Leave out lead actors\' fees, marketing, distribution, publicity, financing costs and general overheads. Only bank payments to payees with a GST registration or PAN count.');
       else { o.tranche = v; o.notes.push('Operators applying for Shivrajpur or Dharoi may be considered for customised incentives, with prior approval.'); limit(sp); }
     } else if (k === 'mice') {
