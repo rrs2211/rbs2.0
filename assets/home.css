@@ -90,3 +90,10 @@ html.hh-play .hh-note,html.hh-play .hh-bubble{opacity:0;animation:none}
 @media (max-width:600px){.hh-offer{grid-template-columns:minmax(0,1fr)}.hh-note{font-size:.64rem;padding:6px 8px}.hh-bubble .hh-hand{font-size:1.05rem}}
 @media (prefers-reduced-motion:reduce){.hh-note,.hh-bubble{animation:none}}
 .hh-s{scroll-margin-top:90px}
+
+/* Latest update brief under the hero */
+.upd-brief{background:var(--tint);border-top:1px solid var(--line);padding-block:clamp(28px,4vw,44px)}
+.upd-brief .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}
+.upd-brief .wrap>div{flex:1 1 420px;max-width:72ch;display:grid;gap:10px}
+.upd-brief h2{font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.15}
+.upd-brief p{margin:0}

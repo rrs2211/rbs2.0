@@ -71,3 +71,5 @@
 .calcbox li a{display:block;text-decoration:none;font-weight:700;color:var(--green-ink)}
 .calcbox li a span{display:block;font-weight:400;color:var(--muted);font-size:var(--t-sm)}
 .calcbox p{margin:0;font-size:var(--t-sm)}
+/* Space between paragraphs in a post: site.css resets p margins with higher specificity */
+.site .prose>p:not(:first-child),.site .prose>ul:not(:first-child),.site .prose>ol:not(:first-child){margin-top:18px}
