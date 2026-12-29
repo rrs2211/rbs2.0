@@ -3,6 +3,56 @@
   'use strict';
   var C = window.RBS || {}, d = document;
 
+  // Where an enquiry came from: the page being read and how the visitor reached the site. Kept in sessionStorage
+  // for this tab only, and used solely in the WhatsApp text and the form emails (see the privacy notice in policies.html).
+  var visit = (function () {
+    var KEY = 'rbs-visit', v = {}, path = location.pathname, q = new URLSearchParams(location.search);
+    try { v = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
+    var NAMES = [[/(^|\.)mail\.google\.|android\.gm$|outlook\.|mail\.yahoo\./, 'Email'], [/gemini\.google\./, 'Gemini'],
+      [/(^|\.)google(\.|$)|googlequicksearchbox/, 'Google'], [/(^|\.)bing(\.|$)/, 'Bing'], [/duckduckgo/, 'DuckDuckGo'], [/(^|\.)yahoo(\.|$)/, 'Yahoo'],
+      [/chatgpt|(^|\.)openai\./, 'ChatGPT'], [/perplexity/, 'Perplexity'], [/(^|\.)claude\.ai$/, 'Claude'], [/copilot\./, 'Microsoft Copilot'],
+      [/facebook|(^|\.)fb\./, 'Facebook'], [/instagram/, 'Instagram'], [/linkedin|(^|\.)lnkd\.in$/, 'LinkedIn'],
+      [/^t\.co$|(^|\.)(twitter|x)\.com$|^twitter$/, 'X (Twitter)'], [/youtube/, 'YouTube'], [/whatsapp|^wa\.me$/, 'WhatsApp']];
+    function nice(h) { for (var i = 0; i < NAMES.length; i++) if (NAMES[i][0].test(h)) return NAMES[i][1]; return h; }
+    // A campaign tag (?utm_source=) wins over the referring site. Our own sites and the booking page do not count as a source.
+    function source() {
+      var u = (q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9 ._-]+/g, '').trim().slice(0, 40);
+      if (u) return nice(u);
+      if (q.get('gclid')) return 'Google ad';
+      var m = /^[a-z-]+:\/\/([^\/:?#]+)/i.exec(d.referrer || ''), h = m ? m[1].toLowerCase().replace(/^www\./, '') : '';
+      if (!h || h === location.hostname.replace(/^www\./, '') || /(^|\.)(rbshah\.co\.in|xpensr\.in|calendly\.com)$/.test(h)) return '';
+      return nice(h);
+    }
+    // Page name in plain words: the title without the group name, and without a long subtitle.
+    function name() {
+      if (/^\/((gu|hi)\/?)?(index(\.html)?)?$/.test(path)) return 'Home page';
+      var t = d.title.split(' | ')[0].trim(), c = t.indexOf(': ');
+      return c >= 16 ? t.slice(0, c) : t;
+    }
+    var here = { n: name(), u: location.origin + path }, src = source();
+    if (src || !v.first) { v.src = src; v.first = here; }
+    // Contact and booking pages say nothing about the topic, so they keep the page read before them.
+    var plain = /^\/(contact|book-a-meeting|404)(\.html)?$/.test(path) || /^Page not found/.test(d.title);
+    if (!plain && !/chartered-accountants/.test(path)) v.last = here;
+    try { sessionStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {}
+    var topic = plain ? v.last : here;
+    function show(p) { return p.n + ' (' + p.u + ')'; }
+    return {
+      // Lines added under every WhatsApp message. The visitor sees them and can edit them before sending.
+      waText: function (text) {
+        if (!text) text = topic && topic.n !== 'Home page' ? 'Hello, I was reading "' + topic.n + '" on rbshah.co.in and would like to know more.' : C.whatsappText || 'Hello';
+        return text + '\n\nPage: ' + (topic || here).u + (v.src ? '\nFound you through: ' + v.src : '');
+      },
+      addTo: function (fd) {
+        fd.append('page', show(here));
+        if (plain && v.last) fd.append('page_read_before_this', show(v.last));
+        fd.append('first_page_opened', show(v.first));
+        fd.append('found_us_through', v.src || 'Not known (typed the address, a bookmark, or an app that does not say)');
+      }
+    };
+  })();
+  C.visit = visit;
+
   // Forms: posted to Web3Forms with a honeypot and, if enabled, hCaptcha.
   var forms = d.querySelectorAll('form[data-form]');
   if (forms.length && C.web3formsKey && C.hcaptcha) {
@@ -27,7 +77,7 @@
       fd.append('access_key', C.web3formsKey);
       fd.append('subject', (fd.get('_subject') || 'Website form') + ' – ' + d.title);
       fd.append('from_name', 'rbshah.co.in');
-      fd.append('page', location.pathname);
+      visit.addTo(fd);
       fd.delete('_subject');
       // A CV file is uploaded to our own storage first; the email then carries a private link to it.
       var cvIn = f.querySelector('input[type=file][name=cv]'), cv = cvIn && cvIn.files[0];
@@ -86,11 +136,17 @@
   if (d.body.hasAttribute('data-wa') && C.whatsapp) {
     var a = d.createElement('a');
     a.className = 'wa'; a.rel = 'noopener'; a.target = '_blank';
-    a.href = 'https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent(C.whatsappText || '');
+    a.href = 'https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent(visit.waText());
     a.setAttribute('aria-label', 'Chat on WhatsApp');
     a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg><span>WhatsApp</span>';
     d.body.appendChild(a);
   }
+
+  // WhatsApp links written into the pages keep their own wording and get the same page and source lines.
+  Array.prototype.forEach.call(d.querySelectorAll('a[href^="https://wa.me/' + C.whatsapp + '"]:not(.wa)'), function (l) {
+    var u = new URL(l.href);
+    l.href = u.origin + u.pathname + '?text=' + encodeURIComponent(visit.waText(u.searchParams.get('text')));
+  });
 
   // Book a call: embed the online booking page when one is set in config.js, else keep the request-a-call form.
   // Calendly uses its official widget (inline calendar, and a pop-up for [data-book] buttons); other links use an iframe.
