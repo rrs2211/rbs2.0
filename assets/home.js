@@ -27,6 +27,17 @@
     d.addEventListener('keydown', endIntro);
   }
 
+  // Ticker tape: pause and play.
+  var tick = d.querySelector('.tick'), tickBtn = d.querySelector('.tick__btn');
+  if (tick && tickBtn) {
+    tickBtn.hidden = false;
+    tickBtn.addEventListener('click', function () {
+      var paused = tick.classList.toggle('is-paused');
+      tickBtn.setAttribute('aria-label', paused ? 'Play the ticker' : 'Pause the ticker');
+      if (!paused) tickBtn.blur(); // focus inside the ticker also holds it still
+    });
+  }
+
   // Find your path: one panel at a time.
   var tabs = d.querySelectorAll('.hh-tabs [role=tab]');
   function show(tab) {

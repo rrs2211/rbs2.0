@@ -93,5 +93,5 @@ details[open] .pm::after{transform:rotate(0)}
 #tsc .echo{min-height:1.5em}
 #ts-res{display:grid;gap:18px}
 #ts-trw{display:grid;gap:18px}
-#ts-res h3{margin-top:10px}
+#ts-res h3,.site #ts-res h2.as-h3{margin-top:10px}
 @media (max-width:700px){#tsc .echo:empty{display:none}}

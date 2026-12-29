@@ -7,6 +7,7 @@
 //   /rbs/                  TaskHub, served live from github.com/rrs2211/rbstasks (worker/taskhub.js)
 //   /assets/demos/*.mp4    demo videos with byte ranges, which Safari needs (worker/video.js)
 //   /taxtalk/app/, /taxtalk/api/*  the TaxTalk app and its server functions (worker/taxtalk.js)
+// Page requests on http:// or www. are sent to https://rbshah.co.in first (canonical() below).
 // The CV link is sent to Web3Forms by the browser with the rest of the application,
 // so the email to the office carries a private link instead of the file.
 
@@ -28,6 +29,8 @@ const TYPES = {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const moved = canonical(request, url);
+    if (moved) return Response.redirect(moved, 301);
     if (url.pathname === "/api/cv" && request.method === "POST") return upload(request, env, url);
     if (url.pathname.startsWith("/api/cv/") && request.method === "GET") return download(env, url);
     if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url);
@@ -57,6 +60,25 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+const HOST = "rbshah.co.in";
+
+// The one address for a page: https, without www. Returns where to send the visitor, or null when the
+// address is already right. Preview (workers.dev) and local addresses are left alone.
+// TaskHub and the TaxTalk app keep the host they were opened on, because browsers store sign-ins and
+// saved settings per host; they are not in search results, so only https matters there.
+export function canonical(request, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  if (url.hostname !== HOST && url.hostname !== `www.${HOST}`) return null;
+  if (url.pathname.startsWith("/.well-known/")) return null;
+  const isApp = /^\/(rbs|taxtalk\/(app|api))(\/|$)/.test(url.pathname);
+  const host = isApp ? url.hostname : HOST;
+  // Cloudflare reports a TLS version on every secure connection. Trusting that too means an https
+  // visitor can never be sent round in a loop.
+  const secure = url.protocol === "https:" || Boolean(request.cf && request.cf.tlsVersion);
+  if (secure && url.hostname === host) return null;
+  return `https://${host}${url.pathname}${url.search}`;
+}
 
 // Home page greeting: put the visitor's state (India, e.g. "IN-GJ") or country ("US") on <html data-geo>,
 // from Cloudflare's own request data. assets/home.js turns it into "Kem cho?", "Vanakkam!" and so on.

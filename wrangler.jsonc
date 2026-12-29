@@ -2,18 +2,19 @@
   "name": "rbs2-0",
   "compatibility_date": "2026-12-01",
   // Small worker for CV uploads, the admin panel (/admin/) and the few pages that show admin changes.
-  // Every other request goes straight to the static site.
+  // It also sends http:// and www. addresses to https://rbshah.co.in.
   "main": "worker/index.js",
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
+    // Every page goes through the worker, so http:// and www. addresses can be redirected.
+    // Plain files are served directly.
     "run_worker_first": [
-      "/api/*", "/admin", "/admin/*", "/media/*",
-      "/", "/insights", "/insights/*", "/services", "/us-tax-quote", "/sitemap.xml", "/rbs", "/rbs/*",
-      "/taxtalk/app", "/taxtalk/app/*", "/taxtalk/api/*",
-      "/assets/demos/*.mp4"
+      "/*",
+      "!/assets/*.css", "!/assets/*.js", "!/assets/brand/*", "!/assets/fonts/*", "!/assets/tools/*", "!/assets/guides/*",
+      "!/favicon.ico", "!/favicon.svg", "!/apple-touch-icon.png"
     ]
   },
   // R2 bucket that stores uploaded CVs. Create it in Cloudflare (R2 > Create bucket) before merging.
