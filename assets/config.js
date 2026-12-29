@@ -6,6 +6,7 @@ window.RBS = {
   hcaptcha: true,
   // WhatsApp number for click-to-chat, digits only with country code. Shown on every page except the CA firm page.
   whatsapp: "917383876074",
+  // Used on the home page. Other pages name themselves in the message (see "visit" in site.js).
   whatsappText: "Hello, I found you on rbshah.co.in and would like to know more.",
   // Google Business Profile link for the group office, once the profile is verified.
   // Online booking page (Cal.com or Calendly), for example "https://cal.com/rbshah/us-tax-call".

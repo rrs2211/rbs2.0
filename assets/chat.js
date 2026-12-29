@@ -284,12 +284,14 @@
     return '/contact?about=' + encodeURIComponent(P[f ? f.p : 'none']) + '&q=' + encodeURIComponent(q || (f ? f.q : '')) + '#ct-name';
   }
 
+  function waText(t) { return C.visit ? C.visit.waText(t) : t; } // adds the page and source lines (site.js)
+
   function ctas(f, q) {
     var h = '<div class="rbc-cta">';
     if (!(f && f.nobook)) h += '<a class="rbc-btn rbc-btn--go rbc-book" href="' + esc(bookHref) + '"' + (bookExt ? ' target="_blank" rel="noopener"' : '') + '>Book an appointment</a>';
     h += '<a class="rbc-btn" href="' + esc(contactHref(f, q)) + '">Send us a message</a>';
     if (wa) h += '<a class="rbc-btn" target="_blank" rel="noopener" href="https://wa.me/' + esc(C.whatsapp) + '?text=' +
-      encodeURIComponent('Hello, I have a question' + (f ? ': ' + f.q : (q ? ': ' + q : '.'))) + '">WhatsApp</a>';
+      encodeURIComponent(waText('Hello, I have a question' + (f ? ': ' + f.q : (q ? ': ' + q : '.')))) + '">WhatsApp</a>';
     return h + '</div>';
   }
 
@@ -363,7 +365,7 @@
     fd.append('from_name', 'rbshah.co.in help chat');
     fd.append('name', f.elements['name'].value.trim()); fd.append('email', f.elements['email'].value.trim());
     fd.append('phone', f.elements['phone'].value.trim()); fd.append('message', f.elements['question'].value.trim());
-    fd.append('page', location.pathname);
+    if (C.visit) C.visit.addTo(fd); else fd.append('page', location.pathname);
     fd.append('chat_so_far', st.log.filter(function (x) { return x[0] === 'you'; }).map(function (x) { return x[1].replace(/<[^>]+>/g, ''); }).slice(-8).join(' | '));
     fd.append('botcheck', '');
     if (C.hcaptcha && w.hcaptcha) {
