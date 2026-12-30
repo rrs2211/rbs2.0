@@ -73,3 +73,5 @@
 .calcbox p{margin:0;font-size:var(--t-sm)}
 /* Space between paragraphs in a post: site.css resets p margins with higher specificity */
 .site .prose>p:not(:first-child),.site .prose>ul:not(:first-child),.site .prose>ol:not(:first-child){margin-top:18px}
+
+/* gj-series */.gj-series{border:1px solid var(--line);padding:14px 18px;font-size:var(--t-sm)}.gj-series summary{cursor:pointer;font-weight:700;color:var(--ink)}.gj-series ol{margin:12px 0;padding-left:22px;display:grid;gap:6px}

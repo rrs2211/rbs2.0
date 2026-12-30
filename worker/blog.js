@@ -150,9 +150,10 @@ function readMins(p) {
 
 function jsonLd(p, url, img) {
   const org = { "@type": "Organization", "@id": `${SITE}/#org`, name: "RB Shah Group", url: `${SITE}/`, logo: `${SITE}/assets/brand/icon-512.png` };
+  const author = { "@type": "Person", "@id": `${SITE}/about#rb-shah`, name: "RB Shah", jobTitle: "Advocate, Founder", url: `${SITE}/about#leadership`, worksFor: { "@id": `${SITE}/#org` } };
   const graph = [
     { "@type": "BlogPosting", headline: p.title, description: p.desc, url, mainEntityOfPage: url, image: img,
-      datePublished: p.date, dateModified: (p.updated || p.date).slice(0, 10), inLanguage: "en-IN", articleSection: p.tag, author: org, publisher: org },
+      datePublished: p.date, dateModified: (p.updated || p.date).slice(0, 10), inLanguage: "en-IN", articleSection: p.tag, author, publisher: org },
     { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: "Insights", item: `${SITE}/insights` },
@@ -191,7 +192,7 @@ export async function renderPost(env, url, p, { preview = false } = {}) {
     .on(".blog-hero h1", { element(el) { el.setInnerContent(p.title); } })
     .on(".blog-hero .lede", { element(el) { el.setInnerContent(p.desc); } })
     .on(".blog-hero .blog-meta", { element(el) {
-      el.setInnerContent(`<span><b>${readMins(p)} min read</b></span><span>By the RB Shah Group editorial team</span><span>Updated ${esc(longDate((p.updated || p.date).slice(0, 10)))}</span>`, { html: true });
+      el.setInnerContent(`<span><b>${readMins(p)} min read</b></span><span>By <a href="../about#leadership" rel="author">RB Shah</a></span><span>Updated ${esc(longDate((p.updated || p.date).slice(0, 10)))}</span>`, { html: true });
     } })
     .on(".blog-hero figure.feat img", { element(el) { el.setAttribute("src", heroImg); el.setAttribute("alt", p.title); } })
     .on("article.prose", { element(el) { el.setInnerContent(article(p), { html: true }); } })

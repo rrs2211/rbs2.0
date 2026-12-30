@@ -7,6 +7,8 @@
 //   /rbs/                  TaskHub, served live from github.com/rrs2211/rbstasks (worker/taskhub.js)
 //   /assets/demos/*.mp4    demo videos with byte ranges, which Safari needs (worker/video.js)
 //   /taxtalk/app/, /taxtalk/api/*  the TaxTalk app and its server functions (worker/taxtalk.js)
+// Old addresses go to the page that replaced them, and any other page that does not exist goes to the
+// home page (oldPage() and lostPage() below).
 // Page requests on http:// or www. are sent to https://rbshah.co.in first (canonical() below).
 // The CV link is sent to Web3Forms by the browser with the rest of the application,
 // so the email to the office carries a private link instead of the file.
@@ -31,35 +33,41 @@ export default {
     const url = new URL(request.url);
     const moved = canonical(request, url);
     if (moved) return Response.redirect(moved, 301);
-    if (url.pathname === "/api/cv" && request.method === "POST") return upload(request, env, url);
-    if (url.pathname.startsWith("/api/cv/") && request.method === "GET") return download(env, url);
-    if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url);
-    if (url.pathname.startsWith("/taxtalk/api/") || url.pathname === "/taxtalk/app" || url.pathname.startsWith("/taxtalk/app/")) {
-      try { return await taxtalk(request, env, url); }
-      catch (e) { console.error("taxtalk failed", url.pathname, e && e.stack); return env.ASSETS.fetch(request); }
-    }
-    if (url.pathname.startsWith("/api/")) return json({ success: false, message: "Not found" }, 404);
-    if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
-    try {
-      const p = url.pathname;
-      if (p.startsWith("/assets/demos/") && p.endsWith(".mp4")) return await video(request, env);
-      if (p === "/admin" || p.startsWith("/admin/")) return await adminPage(request, env, url);
-      if (p.startsWith("/media/")) return await media(env, url);
-      if (p === "/rbs" || p.startsWith("/rbs/")) return await taskhub(request, env, ctx, url);
-      if (p === "/") return withGeo(env.CONTENT ? await homePage(request, env, url) : await env.ASSETS.fetch(request), request);
-      if (!env.CONTENT) return env.ASSETS.fetch(request);
-      if (p === "/insights") return await insightsPage(request, env, url);
-      if (p.startsWith("/insights/")) return await insightsChild(request, env, url, await isAuthed(request, env));
-      if (p === "/services") return await servicesPage(request, env, url);
-      if (p === "/us-tax-quote") return await quotePage(request, env, url);
-      if (p === "/sitemap.xml") return await sitemap(request, env, url);
-    } catch (e) {
-      // Never let an admin-content problem take a page down: fall back to the static file.
-      console.error("page rewrite failed", url.pathname, e && e.stack);
-    }
-    return env.ASSETS.fetch(request);
+    const old = oldPage(request, url);
+    if (old) return Response.redirect(old, 301);
+    return lostPage(request, url, await route(request, env, ctx, url));
   },
 };
+
+async function route(request, env, ctx, url) {
+  if (url.pathname === "/api/cv" && request.method === "POST") return upload(request, env, url);
+  if (url.pathname.startsWith("/api/cv/") && request.method === "GET") return download(env, url);
+  if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url);
+  if (url.pathname.startsWith("/taxtalk/api/") || url.pathname === "/taxtalk/app" || url.pathname.startsWith("/taxtalk/app/")) {
+    try { return await taxtalk(request, env, url); }
+    catch (e) { console.error("taxtalk failed", url.pathname, e && e.stack); return env.ASSETS.fetch(request); }
+  }
+  if (url.pathname.startsWith("/api/")) return json({ success: false, message: "Not found" }, 404);
+  if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
+  try {
+    const p = url.pathname;
+    if (p.startsWith("/assets/demos/") && p.endsWith(".mp4")) return await video(request, env);
+    if (p === "/admin" || p.startsWith("/admin/")) return await adminPage(request, env, url);
+    if (p.startsWith("/media/")) return await media(env, url);
+    if (p === "/rbs" || p.startsWith("/rbs/")) return await taskhub(request, env, ctx, url);
+    if (p === "/") return withGeo(env.CONTENT ? await homePage(request, env, url) : await env.ASSETS.fetch(request), request);
+    if (!env.CONTENT) return env.ASSETS.fetch(request);
+    if (p === "/insights") return await insightsPage(request, env, url);
+    if (p.startsWith("/insights/")) return await insightsChild(request, env, url, await isAuthed(request, env));
+    if (p === "/services") return await servicesPage(request, env, url);
+    if (p === "/us-tax-quote") return await quotePage(request, env, url);
+    if (p === "/sitemap.xml") return await sitemap(request, env, url);
+  } catch (e) {
+    // Never let an admin-content problem take a page down: fall back to the static file.
+    console.error("page rewrite failed", url.pathname, e && e.stack);
+  }
+  return env.ASSETS.fetch(request);
+}
 
 const HOST = "rbshah.co.in";
 
@@ -78,6 +86,38 @@ export function canonical(request, url) {
   const secure = url.protocol === "https:" || Boolean(request.cf && request.cf.tlsVersion);
   if (secure && url.hostname === host) return null;
   return `https://${host}${url.pathname}${url.search}`;
+}
+
+// Addresses from the earlier website, which search engines and old links may still use.
+const OLD_PAGES = {
+  "/home": "/",
+  "/contact-us": "/contact",
+  "/contactus": "/contact",
+  "/about-us": "/about",
+  "/aboutus": "/about",
+  "/our-team": "/about",
+  "/our-services": "/services",
+  "/blog": "/insights",
+  "/blogs": "/insights",
+  "/career": "/careers",
+};
+
+export function oldPage(request, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const key = url.pathname.toLowerCase().replace(/\.html$/, "").replace(/\/+$/, "");
+  const to = Object.hasOwn(OLD_PAGES, key) ? OLD_PAGES[key] : null;
+  return to ? url.origin + to + url.search : null;
+}
+
+// A page that does not exist sends the visitor to the home page. Missing files (images, scripts, PDFs),
+// form and app requests keep their 404, so nothing receives the home page in place of a file.
+// 302, not 301: a browser must not remember it, because the address may become a real page later.
+export function lostPage(request, url, res) {
+  if (res.status !== 404 || (request.method !== "GET" && request.method !== "HEAD")) return res;
+  const p = url.pathname;
+  if (/^\/(api|admin|rbs|taxtalk\/(app|api)|assets|media|\.well-known)(\/|$)/.test(p)) return res;
+  if (/\.[a-z0-9]{1,8}$/i.test(p) && !/\.html?$/i.test(p)) return res;
+  return new Response(null, { status: 302, headers: { Location: `${url.origin}/`, "Cache-Control": "no-store" } });
 }
 
 // Home page greeting: put the visitor's state (India, e.g. "IN-GJ") or country ("US") on <html data-geo>,
