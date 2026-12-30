@@ -79,7 +79,7 @@
       app.innerHTML = '';
       app.appendChild(h('div', { className: 'bar' },
         h('div', { className: 'grow' }, h('h1', { text: 'Blog posts' }),
-          h('p', { className: 'muted small', text: 'Posts you write here appear on the blog page, the home page and the sitemap on their publish date. The 33 posts already on the site are not listed here.' })),
+          h('p', { className: 'muted small', text: 'Posts you write here appear on the blog page, the home page and the sitemap on their publish date. The posts already on the site are not listed here.' })),
         h('button', { className: 'primary', text: 'New post', on: { click: function () { blogEdit(null); } } })));
       if (!posts.length) { app.appendChild(h('div', { className: 'card' }, h('p', { text: 'No posts yet. Click "New post" to write the first one.' }))); return; }
       var tb = h('tbody');
