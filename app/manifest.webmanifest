@@ -1,0 +1,18 @@
+{
+  "id": "/app/",
+  "name": "One RB Shah",
+  "short_name": "One RB Shah",
+  "description": "Staff sign-in, tax tools, guides and news from the RB Shah Group.",
+  "start_url": "/app/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "en",
+  "background_color": "#0E2A47",
+  "theme_color": "#0E2A47",
+  "icons": [
+    { "src": "/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

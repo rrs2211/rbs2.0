@@ -225,3 +225,6 @@ article.post p,article.post li{margin:0 0 12px}
 @media (max-width:640px){.prof{grid-template-columns:minmax(0,1fr)}.prof dl{grid-template-columns:minmax(0,1fr)}.prof dt{margin-top:6px}}
 /* An h2 that looks like an h3, for sections that come straight after the page title. */
 .site h2.as-h3{font-size:var(--t-xl)}
+/* Link back to the One RB Shah app's home screen, added by site.js only when the app is installed. */
+.site a.apphome,.apphome{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;padding:12px 18px;border-radius:999px;background:#0E2A47;color:#fff;border:1px solid rgba(255,255,255,.25);font-weight:700;font-size:.9375rem;line-height:1.2;text-decoration:none;box-shadow:0 8px 24px rgba(8,22,39,.28)}
+@media print{.apphome{display:none}}
