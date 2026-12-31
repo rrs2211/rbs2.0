@@ -20,7 +20,9 @@ final class UITests: XCTestCase {
     func testStaffOpensTaskHub() {
         let app = start(); app.buttons["Staff"].tap()
         XCTAssertTrue(app.webViews.secureTextFields.firstMatch.waitForExistence(timeout: 40)); shot("5-taskhub")
-        app.webViews.links["← Back to One RB Shah"].tap()
+        sleep(5) // TaskHub draws its sign-in page again once its sign-in check finishes, which can swallow an early tap.
+        app.webViews.links["← Back to One RB Shah"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(3); shot("9-after-back")
         let visitor = app.buttons["Visitor"]
         expectation(for: NSPredicate(format: "hittable == true"), evaluatedWith: visitor); waitForExpectations(timeout: 15)
     }
