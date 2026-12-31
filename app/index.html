@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><script>try{var t=localStorage.getItem('rb-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One RB Shah</title><meta name="description" content="The RB Shah Group app: client sign-in, staff sign-in and the website in one place."><meta name="robots" content="noindex">
+<link rel="manifest" href="/app/manifest.webmanifest"><meta name="theme-color" content="#0E2A47"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/app/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="One RB Shah">
+<style>
+:root{--ink:#0E2A47;--text:#33475B;--muted:#5B6B7C;--paper:#FFFFFF;--mist:#F3F9EF;--tint:#E4F4DA;--line:#E2EAF0;
+  --green:#7ED957;--green-ink:#0E2A47;--green-deep:#1E5AA8;--on-green:#FFFFFF;--note:#FFF6C9;--note-ink:#4A3F00;
+  --sans:"Plus Jakarta Sans","Jakarta Arial","Jakarta Roboto",Calibri,Carlito,Lato,"Segoe UI",Arial,sans-serif;
+  --t-xs:.8125rem;--t-sm:.9375rem;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:var(--sans);color:var(--text);line-height:1.5}
+</style>
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/home.css">
+<style>
+.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:26px;max-width:560px;margin:0 auto;
+  padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.app__top img{height:64px;width:auto}
+.app .hh-hand{display:block;font-size:2.1rem;line-height:1.1;margin:18px 0 4px}
+.app h1{margin:0;font:500 1.9rem/1.15 Fraunces,"Fraunces Fallback","Fraunces Android",Georgia,serif;letter-spacing:-.015em;color:var(--ink)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.tile{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px;border:1px solid var(--line);border-radius:16px;
+  background:var(--hh-card);box-shadow:var(--hh-shadow);color:var(--text);text-decoration:none;transition:transform .15s,border-color .15s}
+.tile:hover{border-color:var(--hh-blue)}
+.tile:active{transform:scale(.985)}
+.tile:focus-visible,.app button:focus-visible{outline:3px solid var(--hh-blue);outline-offset:2px}
+.tile svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tile__i{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--tint);color:var(--green-ink)}
+.tile b{display:block;font-size:1.2rem;color:var(--ink)}
+.tile small{display:block;font-size:var(--t-sm);color:var(--muted)}
+.tile>svg{width:20px;height:20px;color:var(--muted)}
+.get{align-self:start;font:700 1rem/1.2 var(--sans);padding:13px 20px;border:2px solid var(--green-ink);border-radius:10px;background:transparent;color:var(--green-ink);cursor:pointer}
+.tip{margin:0;font-size:var(--t-sm);color:var(--muted)}
+@media (min-width:900px){.app{max-width:1040px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{height:100%;grid-template-columns:1fr;align-content:start;padding:26px}.tile>svg{display:none}}
+</style>
+<script src="/assets/home.js" defer></script><script>(function(){var r=document.documentElement;try{if(!sessionStorage.getItem('rb-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('hh-play');sessionStorage.setItem('rb-intro','1');setTimeout(function(){r.classList.remove('hh-play')},4300)}}catch(e){}})()</script>
+</head><body class="site">
+<!-- The same door welcome as the website's home page (assets/home.css and home.js). -->
+<div class="hh-intro" aria-hidden="true"><div class="hh-msg"><img src="/assets/brand/rb-logo-light.png" width="296" height="288" alt=""><div class="hh-hand"><span data-hello-intro>Kem cho? Welcome.</span></div></div><div class="hh-door hh-door--l"></div><div class="hh-door hh-door--r"></div><div class="hh-seal"><img src="/assets/brand/rb-logo-dark.png" width="285" height="288" alt=""></div><button class="hh-skip" type="button" tabindex="-1">Skip</button></div>
+<main class="app">
+<header class="app__top"><img class="logo-l" src="/assets/brand/rb-mark-light.png" width="78" height="64" alt="RB Shah Group"><img class="logo-d" src="/assets/brand/rb-mark-dark.png" width="78" height="64" alt="RB Shah Group">
+<span class="hh-hand" data-hello-hero>Kem cho! Come in.</span><h1>Who is visiting today?</h1></header>
+<!-- Where each tile goes is set only here, in its href. To move sign-in elsewhere, change the href. -->
+<ul class="tiles">
+<li><a class="tile" href="/rbs/?as=client"><span class="tile__i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/><path d="m9 14 2 2 4-4"/></svg></span><span><b>Client</b><small>Sign in to follow your work with us</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+<li><a class="tile" href="/rbs/?as=staff"><span class="tile__i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 15h3M8 18h6"/></svg></span><span><b>Staff</b><small>Sign in to TaskHub</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+<li><a class="tile" href="/"><span class="tile__i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11v17M16 7h3v14M3 21h18"/><path d="M12.5 12.5v1"/></svg></span><span><b>Visitor</b><small>Services, calculators, guides and news</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+</ul>
+<button class="get" type="button" hidden>Install the app</button>
+<p class="tip" hidden>To install on iPhone, tap Share, then Add to Home Screen.</p>
+</main>
+<script>
+(function(){
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js').catch(function(){});
+  var installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(installed) return;
+  var btn=document.querySelector('.get'),ask=null;
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;btn.hidden=false;});
+  addEventListener('appinstalled',function(){btn.hidden=true;});
+  btn.addEventListener('click',function(){if(ask){ask.prompt();ask=null;btn.hidden=true;}});
+  if(/iPhone|iPad/.test(navigator.userAgent)) document.querySelector('.tip').hidden=false;
+})();
+</script>
+</body></html>

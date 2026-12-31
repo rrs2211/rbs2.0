@@ -129,6 +129,13 @@
     label();
   }
 
+  // Inside the installed One RB Shah app there is no address bar, so give a way back to its home screen (/app/).
+  if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) {
+    var up = d.createElement('a');
+    up.className = 'apphome'; up.href = '/app/'; up.textContent = 'App home';
+    d.body.appendChild(up);
+  }
+
   // WhatsApp click-to-chat on every group page. Never on the CA firm page (ICAI); a page can opt out with data-nowa.
   // Setting data-wa here also tells the help chat (chat.js, loaded later) to sit above the button.
   if (/chartered-accountants/.test(location.pathname) || d.body.hasAttribute('data-nowa')) d.body.removeAttribute('data-wa');
