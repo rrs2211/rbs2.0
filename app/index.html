@@ -34,6 +34,8 @@ body{margin:0;font-family:var(--sans);color:var(--text);line-height:1.5}
 .tile em{justify-self:start;font-style:normal;font-weight:700;font-size:var(--t-xs);padding:4px 10px;border-radius:999px;background:var(--note);color:var(--note-ink);white-space:nowrap}
 .tile>svg{width:20px;height:20px;color:var(--muted)}
 .get{align-self:start;font:700 1rem/1.2 var(--sans);padding:13px 20px;border:2px solid var(--green-ink);border-radius:10px;background:transparent;color:var(--green-ink);cursor:pointer}
+.app__legal{display:flex;gap:20px}
+.app__legal a{color:var(--muted);padding:8px 0}
 .tip{margin:0;font-size:var(--t-sm);color:var(--muted)}
 @media (min-width:900px){.app{max-width:1040px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{height:100%;grid-template-columns:1fr;align-content:start;padding:26px}.tile>svg{display:none}}
 </style>
@@ -53,6 +55,7 @@ body{margin:0;font-family:var(--sans);color:var(--text);line-height:1.5}
 </ul>
 <button class="get" type="button" hidden>Install the app</button>
 <p class="tip" hidden>To install on iPhone, tap Share, then Add to Home Screen.</p>
+<p class="tip app__legal"><a href="/policies#apps">Privacy</a><a href="/policies#delete-account">Delete my account</a></p>
 </main>
 <script>
 (function(){

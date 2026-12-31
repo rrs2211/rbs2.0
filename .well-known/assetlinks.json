@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.co.rbshah.app",
+      "sha256_cert_fingerprints": ["D5:10:05:56:77:29:56:1F:4A:4F:4A:AD:D2:E1:B6:E1:E5:3F:38:0B:5F:3A:24:63:8F:16:9C:00:E9:AE:7F:52"]
+    }
+  }
+]

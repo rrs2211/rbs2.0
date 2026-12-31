@@ -10,3 +10,4 @@ worker
 .dev.vars
 ADMIN.md
 apps
+.github

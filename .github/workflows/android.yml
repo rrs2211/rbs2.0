@@ -1,0 +1,28 @@
+# Builds the unsigned One RB Shah Android app (apps/android) when it changes. Signing is done separately,
+# so no key is kept on GitHub. The files are under the run's Artifacts.
+name: Android app
+on:
+  push:
+    paths: ["apps/android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - run: gradle --no-daemon lintRelease bundleRelease assembleRelease
+        working-directory: apps/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: one-rb-shah-unsigned
+          path: |
+            apps/android/app/build/outputs/bundle/release/*.aab
+            apps/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

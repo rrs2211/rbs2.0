@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">One RB Shah</string>
+    <string name="launch_url" translatable="false">https://rbshah.co.in/app/</string>
+    <string name="provider_authority" translatable="false">in.co.rbshah.app.fileprovider</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://rbshah.co.in\"}}]</string>
+    <color name="navy">#0E2A47</color>
+</resources>
