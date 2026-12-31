@@ -20,7 +20,9 @@ final class UITests: XCTestCase {
     func testStaffOpensTaskHub() {
         let app = start(); app.buttons["Staff"].tap()
         XCTAssertTrue(app.webViews.secureTextFields.firstMatch.waitForExistence(timeout: 40)); shot("5-taskhub")
-        app.buttons["Done"].tap(); XCTAssertTrue(app.buttons["Visitor"].waitForExistence(timeout: 10))
+        app.webViews.links["← Back to One RB Shah"].tap()
+        let visitor = app.buttons["Visitor"]
+        expectation(for: NSPredicate(format: "hittable == true"), evaluatedWith: visitor); waitForExpectations(timeout: 15)
     }
     func testVisitorOpensWebsite() {
         let app = start(); app.buttons["Visitor"].tap()
@@ -39,7 +41,7 @@ final class UITests: XCTestCase {
     func testToolsAndMore() {
         let app = start(); app.tabBars.buttons["Tools"].tap(); shot("3-tools")
         app.buttons["Loan EMI"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["₹25,357"].waitForExistence(timeout: 10)); shot("4-emi")
+        XCTAssertTrue(app.staticTexts["Each month, ₹25,357"].waitForExistence(timeout: 10)); shot("4-emi")
         app.tabBars.buttons["More"].tap(); shot("7-more")
         app.buttons["Delete my account"].tap()
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20)); sleep(4); shot("8-delete")

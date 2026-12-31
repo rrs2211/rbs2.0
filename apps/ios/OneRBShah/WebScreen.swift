@@ -32,6 +32,7 @@ struct WebScreen: View {
                 }
         }
         .onAppear { if web.view.url == nil { web.open(page.url) } }
+        .onChange(of: web.backToApp) { if $0 { dismiss() } }
         .sheet(item: $web.file) { ShareSheet(url: $0.url) }
         .fullScreenCover(item: $web.popup) { PopupScreen(popup: $0) }
     }
@@ -62,6 +63,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     @Published var loading = true
     @Published var failed = false
     @Published var canGoBack = false
+    @Published var backToApp = false
     @Published var popup: Popup?
     @Published var file: SavedFile?
     private var saving: URL?
@@ -98,6 +100,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         if action.shouldPerformDownload { return decisionHandler(.download) }
         if action.targetFrame?.isMainFrame == false || ["about", "blob", "data"].contains(scheme) { return decisionHandler(.allow) }
         let ours = url.host == "rbshah.co.in" || url.host == "www.rbshah.co.in"
+        // Links to the web version of the home screen return to this app's own.
+        if ours, url.path == "/app" || url.path == "/app/" { backToApp = true; return decisionHandler(.cancel) }
         if ours, !url.path.hasPrefix("/taxtalk/app") { return decisionHandler(.allow) }
         UIApplication.shared.open(url)
         decisionHandler(.cancel)
