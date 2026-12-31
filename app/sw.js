@@ -1,6 +1,6 @@
 // Keeps the app's home screen opening without a connection. It covers /app/ only: the website,
 // TaskHub and TaxTalk always load live. Change the number when a listed file changes.
-const CACHE = "one-rb-shah-1";
+const CACHE = "one-rb-shah-2";
 const FILES = ["/app/", "/app/icon-192.png", "/assets/site.css", "/assets/home.css", "/assets/home.js",
   "/assets/brand/rb-logo-light.png", "/assets/brand/rb-logo-dark.png", "/assets/brand/rb-mark-light.png", "/assets/brand/rb-mark-dark.png",
   "/assets/fonts/caveat-700-latin.woff2", "/assets/fonts/fraunces-500-latin.woff2", "/assets/fonts/plus-jakarta-sans-latin.woff2"];
