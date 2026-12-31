@@ -4,6 +4,7 @@
 //   /admin/, /api/admin/*  the admin panel for prices, blog posts and services (worker/admin.js)
 //   a few public pages that pick up admin changes: home, /insights, /insights/<post>,
 //   /services, /us-tax-quote, /sitemap.xml and /media/<image> (worker/site.js)
+//   /app/                  home screen of the One RB Shah app (app/index.html), with the same greeting as the home page
 //   /rbs/                  TaskHub, served live from github.com/rrs2211/rbstasks (worker/taskhub.js)
 //   /assets/demos/*.mp4    demo videos with byte ranges, which Safari needs (worker/video.js)
 //   /taxtalk/app/, /taxtalk/api/*  the TaxTalk app and its server functions (worker/taxtalk.js)
@@ -56,6 +57,7 @@ async function route(request, env, ctx, url) {
     if (p.startsWith("/media/")) return await media(env, url);
     if (p === "/rbs" || p.startsWith("/rbs/")) return await taskhub(request, env, ctx, url);
     if (p === "/") return withGeo(env.CONTENT ? await homePage(request, env, url) : await env.ASSETS.fetch(request), request);
+    if (p === "/app/") return withGeo(await env.ASSETS.fetch(request), request);
     if (!env.CONTENT) return env.ASSETS.fetch(request);
     if (p === "/insights") return await insightsPage(request, env, url);
     if (p.startsWith("/insights/")) return await insightsChild(request, env, url, await isAuthed(request, env));
