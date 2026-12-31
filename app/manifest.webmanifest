@@ -2,7 +2,7 @@
   "id": "/app/",
   "name": "One RB Shah",
   "short_name": "One RB Shah",
-  "description": "Client and staff sign-in, tax tools, guides and news from the RB Shah Group.",
+  "description": "Staff sign-in, tax tools, guides and news from the RB Shah Group.",
   "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
