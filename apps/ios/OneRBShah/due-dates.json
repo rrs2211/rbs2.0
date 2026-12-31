@@ -1,0 +1,82 @@
+[
+{
+"date": "2027-01-07",
+"area": "TDS",
+"what": "Deposit of TDS/TCS for December 2026"
+},
+{
+"date": "2027-01-13",
+"area": "GST",
+"what": "GSTR-1 (QRMP) for October to December 2026"
+},
+{
+"date": "2027-01-22",
+"area": "GST",
+"what": "GSTR-3B (QRMP) for October to December, for Gujarat and other states due on the 22nd"
+},
+{
+"date": "2027-01-31",
+"area": "TDS",
+"what": "Quarterly TDS statements for October to December 2026"
+},
+{
+"date": "2027-03-15",
+"area": "Income tax",
+"what": "Advance tax, fourth instalment (100%); presumptive-tax cases pay in full"
+},
+{
+"date": "2027-03-31",
+"area": "Income tax",
+"what": "Last date for revised returns for tax year 2025-26"
+},
+{
+"date": "2027-04-30",
+"area": "TDS",
+"what": "Deposit of TDS/TCS for March 2027"
+},
+{
+"date": "2027-05-31",
+"area": "TDS",
+"what": "Quarterly TDS statements for January to March 2027"
+},
+{
+"date": "2027-06-15",
+"area": "Income tax",
+"what": "Advance tax, first instalment (15%)"
+},
+{
+"date": "2027-07-31",
+"area": "Income tax",
+"what": "Returns for individuals and others not under audit and not carrying on business"
+},
+{
+"date": "2027-08-31",
+"area": "Income tax",
+"what": "Returns for non-audit business cases and trusts (from Budget 2026)"
+},
+{
+"date": "2027-09-15",
+"area": "Income tax",
+"what": "Advance tax, second instalment (45%)"
+},
+{
+"date": "2027-09-30",
+"area": "Income tax",
+"what": "Tax audit report"
+},
+{
+"date": "2027-10-31",
+"area": "Income tax",
+"what": "Returns for audit cases"
+},
+{
+"date": "2027-12-15",
+"area": "Income tax",
+"what": "Advance tax, third instalment (75%)"
+},
+{
+"date": "2027-12-31",
+"area": "GST",
+"what": "GSTR-9 and GSTR-9C annual return for 2026-27"
+}
+]

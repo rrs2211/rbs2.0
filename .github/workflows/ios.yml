@@ -1,0 +1,27 @@
+# Builds the One RB Shah iPhone app (apps/ios) when it changes and tests it in a simulator. Nothing is signed or
+# sent to Apple here. Screenshots go to the draft release "app-builds", which only people with write access can see.
+name: iPhone app
+on:
+  push:
+    paths: ["apps/ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: { run: { working-directory: apps/ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - run: xcodebuild build -scheme OneRBShah -configuration Release -destination "generic/platform=iOS" -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO -quiet
+      - run: xcodebuild test -scheme OneRBShah -destination "platform=iOS Simulator,name=iPhone 17" -resultBundlePath build/result.xcresult -quiet
+      - name: Copy screenshots to the draft release
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          xcrun xcresulttool export attachments --path build/result.xcresult --output-path build/shots
+          (cd build/shots && zip -qr ../iphone-screenshots.zip .)
+          gh release view app-builds >/dev/null 2>&1 || gh release create app-builds --draft --title "App builds (unsigned)" --notes "Latest unsigned app builds. Do not publish."
+          gh release upload app-builds --clobber build/iphone-screenshots.zip
