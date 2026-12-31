@@ -1,12 +1,13 @@
 # Builds the unsigned One RB Shah Android app (apps/android) when it changes. Signing is done separately,
-# so no key is kept on GitHub. The files are under the run's Artifacts.
+# so no key is kept on GitHub. The files are under the run's Artifacts and in the draft release "app-builds",
+# which only people with write access to this repository can see.
 name: Android app
 on:
   push:
     paths: ["apps/android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -26,3 +27,8 @@ jobs:
             apps/android/app/build/outputs/bundle/release/*.aab
             apps/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+      - name: Copy to the draft release
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release view app-builds >/dev/null 2>&1 || gh release create app-builds --draft --title "App builds (unsigned)" --notes "Latest unsigned app builds. Do not publish."
+          gh release upload app-builds --clobber apps/android/app/build/outputs/bundle/release/*.aab apps/android/app/build/outputs/apk/release/*.apk
