@@ -1,4 +1,4 @@
-/* RBGPT, the site's help assistant, with a 3D robot (assets/rbgpt-robot.js, built from apps/rbgpt).
+/* RBGPT, the site's help assistant, with a 3D character (assets/rbgpt-character.js, built from apps/rbgpt).
    Typed questions go to /api/chat/ask (worker/chat.js), where an AI model answers from the site's own content. If that is
    unavailable, and for the questions offered as buttons, the ready answers in tools/rbgpt-answers.json are used; edit them there.
    Chats are saved (/api/chat/log) and emailed to the office each morning. Loaded by site.js on every page except the CA firm page. */
@@ -9,7 +9,7 @@
 
   var me = d.currentScript && d.currentScript.src;
   var base = me ? me.replace(/chat\.js(\?.*)?$/, '') : '/assets/';
-  var still = base + 'brand/rbgpt.webp', stillFace = base + 'brand/rbgpt-face.webp';
+  var still = base + 'brand/rbgpt-person.webp', stillFace = base + 'brand/rbgpt-person-face.webp';
   var css = d.createElement('link'); css.rel = 'stylesheet'; css.href = base + 'chat.css'; d.head.appendChild(css);
 
   // Practice names must match the options of the "Practice" list on /contact.
@@ -51,7 +51,7 @@
     '<div class="rbc-hi" hidden><button type="button" class="rbc-hi__x" aria-label="Dismiss">&times;</button>' +
       '<b>Hello, I\'m RBGPT.</b> Any issue? Let RBGPT handle it. Ask me in your own words, in English, हिन्दी or ગુજરાતી.</div>' +
     '<button class="rbc-fab" type="button" aria-expanded="false" aria-controls="rbc-box" aria-label="Chat with RBGPT">' +
-      '<span class="rbc-bot"><img src="' + still + '" alt="" width="120" height="140"></span><span class="rbc-tag"><b>Ask RBGPT</b></span></button>' +
+      '<span class="rbc-bot"><img src="' + still + '" alt="" width="92" height="84"></span><span class="rbc-tag"><b>Ask RBGPT</b></span></button>' +
     '<section class="rbc-box" id="rbc-box" role="dialog" aria-label="RBGPT" hidden>' +
       '<header class="rbc-hd"><span class="rbc-face"><img src="' + stillFace + '" alt="" width="84" height="76"></span>' +
         '<div><b>RBGPT</b><small>RB Shah Group &middot; Rajkot &middot; Since 1990</small></div>' +
@@ -81,8 +81,8 @@
     return m;
   }
 
-  // ---------- The robot ----------
-  // A still picture shows first. The 3D robot replaces it once the page has settled, unless the visitor prefers
+  // ---------- The 3D character ----------
+  // A still picture shows first. The moving 3D character replaces it once the page has settled, unless the visitor prefers
   // less motion, is saving data, or the browser can't draw it.
   var bot = null, canvas = null, botSlot = root.querySelector('.rbc-bot'), faceSlot = root.querySelector('.rbc-face');
   function mood(m, secs) { if (bot) bot.mood(m, secs); }
@@ -90,16 +90,17 @@
     if (!bot) return;
     var slot = box.hidden ? botSlot : faceSlot;
     if (canvas.parentNode !== slot) slot.appendChild(canvas);
-    bot.view(box.hidden ? 'full' : 'bust');
+    bot.view(box.hidden ? 'badge' : 'bust');
   }
   function loadBot() {
     var still = w.matchMedia && w.matchMedia('(prefers-reduced-motion:reduce)').matches, net = navigator.connection || {};
     if (still || net.saveData || /2g/.test(net.effectiveType || '')) return;
-    import(base + 'rbgpt-robot.js').then(function (m) {
+    import(base + 'rbgpt-character.js').then(function (m) {
       canvas = d.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
       (box.hidden ? botSlot : faceSlot).appendChild(canvas);
-      bot = m.mount(canvas, { onlost: function () { root.classList.remove('has-bot'); bot = null; if (canvas.parentNode) canvas.parentNode.removeChild(canvas); } });
-      root.classList.add('has-bot'); place(); mood('wave');
+      return m.mount(canvas, { onlost: function () { root.classList.remove('has-bot'); bot = null; if (canvas.parentNode) canvas.parentNode.removeChild(canvas); } });
+    }).then(function (b) {
+      bot = b; root.classList.add('has-bot'); place(); mood('wave');
     }).catch(function () { if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas); bot = null; });
   }
   function soon() { (w.requestIdleCallback || function (f) { setTimeout(f, 800); })(loadBot, { timeout: 4000 }); }

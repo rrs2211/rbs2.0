@@ -41,7 +41,7 @@ Eight wrong passwords from one connection lock sign-in for 15 minutes.
 
 ## RBGPT (the help chat)
 
-- The window and robot are `assets/chat.js`, `assets/chat.css` and `assets/rbgpt-robot.js` (built from `apps/rbgpt/robot.js`).
+- The window and 3D character are `assets/chat.js`, `assets/chat.css` and `assets/rbgpt-character.js` (built from `apps/rbgpt/character.js`). Her model and pictures are in `assets/rbgpt/`, made from Microsoft's Rocketbox library (MIT licence, keep `LICENSE.txt` there) as described in `apps/rbgpt/convert/README.md`.
 - Answers to typed questions come from `worker/chat.js`: Cloudflare Workers AI, free up to 10,000 neurons a day (about 250
   answers). The model may use only `assets/tools/rbgpt-answers.json` and the site's pages, and a reply with a figure that
   is not in them is dropped. When the AI is off or the allowance is used up, the ready answers in that file are used.
