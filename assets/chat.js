@@ -98,8 +98,9 @@
     import(base + 'rbgpt-character.js').then(function (m) {
       canvas = d.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
       (box.hidden ? botSlot : faceSlot).appendChild(canvas);
-      bot = m.mount(canvas, { onlost: function () { root.classList.remove('has-bot'); bot = null; if (canvas.parentNode) canvas.parentNode.removeChild(canvas); } });
-      root.classList.add('has-bot'); place(); mood('wave');
+      return m.mount(canvas, { onlost: function () { root.classList.remove('has-bot'); bot = null; if (canvas.parentNode) canvas.parentNode.removeChild(canvas); } });
+    }).then(function (b) {
+      bot = b; root.classList.add('has-bot'); place(); mood('wave');
     }).catch(function () { if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas); bot = null; });
   }
   function soon() { (w.requestIdleCallback || function (f) { setTimeout(f, 800); })(loadBot, { timeout: 4000 }); }
