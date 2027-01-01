@@ -1,10 +1,11 @@
-// Admin panel: login, and the API behind /admin/ for prices, blog posts and services.
+// Admin panel: login, and the API behind /admin/ for enquiries, visitors, prices, blog posts and services.
 //
 // Set up once in Cloudflare (Workers & Pages > rbs2-0 > Settings > Variables and secrets):
 //   ADMIN_PASSWORD   secret, the admin login password (changing it signs everyone out)
 // Content is stored in the KV namespace bound as CONTENT (see wrangler.jsonc).
 
 import { json, esc, hmac, timingSafeEqual, getJSONFresh, asset } from "./util.js";
+import { trackAdmin } from "./track.js";
 import { sanitize, SLUG_RE, CATS, HELP_LINKS } from "./blog.js";
 
 const COOKIE = "rbs_admin";
@@ -89,6 +90,10 @@ export async function adminApi(request, env, url) {
   if (!(await isAuthed(request, env))) return json({ success: false, message: "Please sign in again" }, 401);
 
   if (path === "/meta" && m === "GET") return json({ success: true, cats: Object.keys(CATS), helpLinks: Object.fromEntries(Object.entries(HELP_LINKS).map(([k, v]) => [k, v[1]])) });
+  if (path === "/visitors" || path.startsWith("/enquiries")) {
+    try { return await trackAdmin(request, env, url, path); }
+    catch (e) { console.error("track admin failed", path, e && e.stack); return json({ success: false, message: "The database did not answer. Please try again." }, 500); }
+  }
   if (path === "/prices") {
     if (m === "GET") return json({ success: true, prices: await getJSONFresh(env, "prices", {}) });
     if (m === "PUT") return savePrices(request, env);

@@ -31,9 +31,13 @@
   // TAXTALK_ADMIN_EMAILS (comma-separated; these become CA admins when they sign up), TAXTALK_MODEL,
   // and RESEND_API_KEY (free Resend account) for password-reset emails, sent from TAXTALK_EMAIL_FROM.
   // Until TAXTALK_AUTH_SECRET is set, /taxtalk/app/ redirects to the old Vercel app.
-  "d1_databases": [{ "binding": "TAXTALK_DB", "database_name": "taxtalk", "database_id": "966bc4ea-cd22-44be-8f4c-f701d3544eb5" },
-    // Visitor counts, enquiries and RBGPT chats (tables are created automatically on first use).
-    { "binding": "SITE_DB", "database_name": "rbs-site", "database_id": "f215d1ba-94db-40c1-8b7a-62d2b29b9dae" }],
+  "d1_databases": [
+    { "binding": "TAXTALK_DB", "database_name": "taxtalk", "database_id": "966bc4ea-cd22-44be-8f4c-f701d3544eb5" },
+    // Enquiries, page views and clicks shown in the admin panel (worker/track.js), and RBGPT chats (worker/chat.js). Tables are created on first use.
+    { "binding": "SITE_DB", "database_name": "rbs-site", "database_id": "f215d1ba-94db-40c1-8b7a-62d2b29b9dae" }
+  ],
+  // Caps how many page views and enquiries one connection can record a minute.
+  "ratelimits": [{ "name": "TRACK_LIMIT", "namespace_id": "7301", "simple": { "limit": 120, "period": 60 } }],
   // RBGPT's answers (worker/chat.js): Workers AI, within its free daily allowance.
   "ai": { "binding": "AI" },
   // RBGPT's daily chat email: 9 am India time, with retries at 10, 11 and 12. Needs RESEND_API_KEY or BREVO_API_KEY.

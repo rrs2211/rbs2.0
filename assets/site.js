@@ -3,8 +3,14 @@
   'use strict';
   var C = window.RBS || {}, d = document;
 
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    for (var s = '', i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
+    return s;
+  }
+
   // Where an enquiry came from: the page being read and how the visitor reached the site. Kept in sessionStorage
-  // for this tab only, and used solely in the WhatsApp text and the form emails (see the privacy notice in policies.html).
+  // for this tab only, and used in the WhatsApp text, the form emails, the enquiry list and the visit counts (see the privacy notice in policies.html).
   var visit = (function () {
     var KEY = 'rbs-visit', v = {}, path = location.pathname, q = new URLSearchParams(location.search);
     try { v = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -34,10 +40,12 @@
     // Contact and booking pages say nothing about the topic, so they keep the page read before them.
     var plain = /^\/(contact|book-a-meeting|404)(\.html)?$/.test(path) || /^Page not found/.test(d.title);
     if (!plain && !/chartered-accountants/.test(path)) v.last = here;
+    v.id = v.id || uuid();
     try { sessionStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {}
     var topic = plain ? v.last : here;
     function show(p) { return p.n + ' (' + p.u + ')'; }
     return {
+      id: v.id, source: v.src || '', path: path, first: v.first.u, topic: topic, name: here.n,
       // Lines added under every WhatsApp message. The visitor sees them and can edit them before sending.
       waText: function (text) {
         if (!text) text = topic && topic.n !== 'Home page' ? 'Hello, I was reading "' + topic.n + '" on rbshah.co.in and would like to know more.' : C.whatsappText || 'Hello';
@@ -52,6 +60,79 @@
     };
   })();
   C.visit = visit;
+
+  // Visitor counts for the admin panel (worker/track.js): one record per page view with the time the page was on
+  // screen and in use, and one per WhatsApp, call, email or booking click. No cookies, no names. Not counted: browsers that
+  // send Global Privacy Control, automated browsers, and any browser that has been signed in to the admin panel.
+  var count = (function () {
+    var off = navigator.globalPrivacyControl || navigator.webdriver;
+    try { off = off || localStorage.getItem('rbs-nocount'); } catch (e) {}
+    function send(o) {
+      if (off) return;
+      o.path = visit.path; o.visit = visit.id;
+      var s = JSON.stringify(o);
+      if (!(navigator.sendBeacon && navigator.sendBeacon('/api/hit', s)) && window.fetch) fetch('/api/hit', { method: 'POST', body: s, keepalive: true }).catch(function () {});
+    }
+    if (off) return send;
+    var id, secs, sent, active = Date.now();
+    function view() {
+      id = uuid(); secs = sent = 0;
+      send({ t: 'view', id: id, title: visit.name, source: visit.source, app: !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || !!navigator.standalone });
+    }
+    function time() { if (id && secs > sent) { sent = secs; send({ t: 'time', id: id, secs: secs }); } }
+    // A page opened in a background tab is counted when it is first looked at.
+    function shown() { active = Date.now(); if (!id && d.visibilityState === 'visible') view(); }
+    shown();
+    d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden') time(); else shown(); });
+    window.addEventListener('pagehide', time);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { id = null; shown(); } });
+    ['scroll', 'pointermove', 'pointerdown', 'keydown'].forEach(function (n) { window.addEventListener(n, function () { active = Date.now(); }, { passive: true }); });
+    // Two minutes without a scroll, tap or key means nobody is reading.
+    setInterval(function () { if (id && d.visibilityState === 'visible' && Date.now() - active < 120000) secs++; }, 1000);
+    return send;
+  })();
+  var meeting = '';
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var u = a.href, k = /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(u) ? 'whatsapp' : /^tel:/.test(u) ? 'call' : /^mailto:/.test(u) ? 'email' :
+      a.hasAttribute('data-book') || /^https:\/\/calendly\.com\//.test(u) ? 'booking' : '';
+    if (k === 'booking') meeting = a.getAttribute('data-book') || '';
+    if (k) count({ t: 'click', kind: k });
+  }, true);
+
+  // Copies a form that has just been emailed into the admin panel's enquiry list. Never holds up or fails the form itself.
+  // The CV link and the spam-check fields stay out of it.
+  C.enquiry = function (fd) {
+    try {
+      var g = function (k) { var x = fd.get(k); return typeof x === 'string' ? x.trim() : ''; }, more = [], used = {}, service = '';
+      var subject = g('subject').split(' \u2013 ')[0];
+      ['service', 'practice', 'vertical', 'topic', 'area', 'need', 'interest', 'meeting_type', 'role', 'position', 'guide'].forEach(function (k) {
+        if (!service && g(k)) { service = g(k); used[k] = 1; }
+      });
+      if (!service && subject.indexOf(': ') > 0) service = subject.split(': ').slice(1).join(': ');
+      if (!service && visit.topic && visit.topic.n !== 'Home page') service = visit.topic.n;
+      fd.forEach(function (x, k) {
+        if (typeof x !== 'string' || !x.trim() || used[k] || /^(access_key|subject|_subject|from_name|botcheck|h-captcha-response|g-recaptcha-response|cv.*|name|email|phone|company|organisation|message|page|page_read_before_this|first_page_opened|found_us_through)$/.test(k)) return;
+        more.push(k.replace(/[_-]/g, ' ') + ': ' + x.trim());
+      });
+      var at = function (u) { return u ? u.replace(location.origin, '') : ''; }, plain = /^\/(contact|book-a-meeting)/.test(visit.path);
+      fetch('/api/enquiry', { method: 'POST', keepalive: true, body: JSON.stringify({
+        subject: subject, service: service, name: g('name'), email: g('email'), phone: g('phone'), company: g('company') || g('organisation'),
+        message: [g('message')].concat(more).filter(Boolean).join('\n'), source: visit.source,
+        page: plain && visit.topic ? at(visit.topic.u) : visit.path, first_page: at(visit.first)
+      }) }).catch(function () {});
+    } catch (e) {}
+  };
+  // A meeting booked in the Calendly calendar on our page. Calendly emails the person's details; it does not tell the page.
+  window.addEventListener('message', function (e) {
+    if (e.origin !== 'https://calendly.com' || !e.data || e.data.event !== 'calendly.event_scheduled') return;
+    count({ t: 'click', kind: 'booked' });
+    var fd = new FormData();
+    fd.append('subject', 'Meeting booked'); fd.append('name', 'Calendly booking (see the Calendly email)');
+    if (meeting) fd.append('meeting_type', meeting);
+    C.enquiry(fd);
+  });
 
   // Forms: posted to Web3Forms with a honeypot and, if enabled, hCaptcha.
   var forms = d.querySelectorAll('form[data-form]');
@@ -96,6 +177,7 @@
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (j && j.success) {
+            C.enquiry(fd);
             f.reset();
             if (f.getAttribute('data-guide')) {
               say('Thank you. Your guide is ready.');
