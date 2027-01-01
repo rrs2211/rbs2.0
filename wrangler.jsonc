@@ -33,14 +33,23 @@
   // Until TAXTALK_AUTH_SECRET is set, /taxtalk/app/ redirects to the old Vercel app.
   "d1_databases": [
     { "binding": "TAXTALK_DB", "database_name": "taxtalk", "database_id": "966bc4ea-cd22-44be-8f4c-f701d3544eb5" },
-    // Enquiries, page views and clicks shown in the admin panel (worker/track.js). Tables are created on first use.
+    // Enquiries, page views and clicks shown in the admin panel (worker/track.js), and RBGPT chats (worker/chat.js). Tables are created on first use.
     { "binding": "SITE_DB", "database_name": "rbs-site", "database_id": "f215d1ba-94db-40c1-8b7a-62d2b29b9dae" }
   ],
   // Caps how many page views and enquiries one connection can record a minute.
   "ratelimits": [{ "name": "TRACK_LIMIT", "namespace_id": "7301", "simple": { "limit": 120, "period": 60 } }],
+  // RBGPT's answers (worker/chat.js): Workers AI, within its free daily allowance.
+  "ai": { "binding": "AI" },
+  // RBGPT's daily chat email: 9 am India time, with retries at 10, 11 and 12. Needs RESEND_API_KEY or BREVO_API_KEY.
+  // Optional variables: CHAT_EMAIL_TO (default taxation@rbshah.co.in), CHAT_EMAIL_FROM, CHAT_MODEL.
+  "triggers": { "crons": ["30 3-6 * * *"] },
   // Keep plain-text variables set in the Cloudflare dashboard (such as TAXTALK_ADMIN_EMAILS)
   // when a build deploys; without this a deploy removes any variable not listed here.
   "keep_vars": true,
   // Needed by `wrangler preview`, which Workers Builds runs for non-production branches.
-  "previews": {}
+  // Previews don't inherit the settings above. They get RBGPT's AI and a separate test database, never the live data.
+  "previews": {
+    "ai": { "binding": "AI" },
+    "d1_databases": [{ "binding": "SITE_DB", "database_name": "rbs-site-preview", "database_id": "dfb19289-4d69-4290-9fe6-5add149d18fe" }]
+  }
 }

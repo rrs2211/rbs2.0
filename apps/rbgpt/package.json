@@ -1,0 +1,13 @@
+{
+  "name": "rbgpt-robot",
+  "private": true,
+  "type": "module",
+  "description": "RBGPT's 3D robot (robot.js) and the page index its answers search. Run `npm install && npm run build`, then commit the built files: no build step runs on deploy.",
+  "scripts": {
+    "build": "npm run robot && npm run index",
+    "robot": "esbuild robot.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../../assets/rbgpt-robot.js",
+    "index": "node build-index.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "three": "^0.180.0" }
+}
