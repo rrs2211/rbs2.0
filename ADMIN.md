@@ -2,6 +2,11 @@
 
 Sign in at **https://rbshah.co.in/admin/** to:
 
+- **Enquiries**: every form sent from the website, with its service, type, page and source. Set the status, who is
+  following up and the next follow-up date, add notes, add phone or WhatsApp enquiries by hand, and download a CSV.
+  The email still arrives as before.
+- **Visitors**: visits, views per page, average time on a page, WhatsApp, call, email and booking taps, and where
+  visitors came from. Browsers that have signed in here are not counted. TaskHub and the TaxTalk app are not counted.
 - **Blog posts**: write, schedule, edit and delete posts. They appear at /insights/<address>, at the top of the
   blog list, on the home page's "Latest posts" and in the sitemap on their publish date. Drafts and scheduled
   posts can be previewed while signed in. Images can be uploaded (PNG, JPG, WebP or GIF, up to 3 MB).
@@ -24,6 +29,10 @@ Eight wrong passwords from one connection lock sign-in for 15 minutes.
 ## How it works
 
 - `worker/admin.js`: sign-in (signed, HttpOnly cookie for 12 hours) and the `/api/admin/*` API.
+- `worker/track.js`, `admin/track.js` and the counting code in `assets/site.js`: enquiries and visitors. Kept in the D1
+  database **rbs-site** (bound as `SITE_DB`), whose tables are created on first use. No cookies and no IP addresses;
+  page views and clicks are deleted after 13 months, enquiries only when you delete them. The privacy section of
+  policies.html describes this, so change both together. Branch previews have no database and record nothing.
 - `worker/blog.js`: posts are rendered inside the layout of an existing static post, so header, footer and
   styles always match. Post HTML is cleaned on save (no scripts, styles or unsafe links).
 - `worker/site.js`: the home page, /insights, /services, /us-tax-quote and /sitemap.xml add the admin content.
