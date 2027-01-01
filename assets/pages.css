@@ -1,0 +1,17 @@
+/* Service and industry pages, and the service list on /services. */
+.hcard{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--green);padding:24px;align-self:center}
+.site .hcard h2{font-size:var(--t-lg);margin-bottom:16px}
+.hcard .ticks{gap:11px;font-size:var(--t-sm)}
+.site .hero--page:has(.hcard) h1{font-size:clamp(2.1rem,4.2vw,3.5rem);line-height:1.06}
+.pairs{border-top:2px solid var(--green-ink)}
+.pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 40px;padding:22px 0;border-bottom:1px solid var(--line)}
+.site .pair h3{font-size:var(--t-lg);line-height:1.25}
+.sgroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 36px}
+.site .sgroups h3{font-size:var(--t-lg);padding-bottom:12px;border-bottom:2px solid var(--green-ink)}
+.sgroups ul{list-style:none;margin:0;padding:0}
+.sgroups li{padding:10px 0;border-bottom:1px solid var(--line)}
+.sgroups li a{font-weight:700;color:var(--ink)}
+.sgroups li span{display:block;color:var(--muted);font-size:var(--t-sm)}
+@media (max-width:900px){.sgroups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.sgroups,.pair{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){table.tbl--fit{min-width:0}.tbl--fit th,.tbl--fit td{padding:11px 12px}.tbl--fit th:first-child{width:52%}}
