@@ -6,6 +6,7 @@
 //   /services, /us-tax-quote, /sitemap.xml and /media/<image> (worker/site.js)
 //   /app/                  home screen of the One RB Shah app (app/index.html), with the same greeting as the home page
 //   /api/push/*            notifications for the One RB Shah app (worker/push.js)
+//   POST /api/hit, /api/enquiry  visitor counts and the enquiry list shown in the admin panel (worker/track.js)
 //   GET /api/due-dates     the compliance calendar's dates for the iPhone app (worker/duedates.js)
 //   /rbs/                  TaskHub, served live from github.com/rrs2211/rbstasks (worker/taskhub.js)
 //   /assets/demos/*.mp4    demo videos with byte ranges, which Safari needs (worker/video.js)
@@ -22,6 +23,7 @@ import { taskhub } from "./taskhub.js";
 import { taxtalk } from "./taxtalk.js";
 import { push } from "./push.js";
 import { dueDates } from "./duedates.js";
+import { hit, enquiry } from "./track.js";
 import { video } from "./video.js";
 import { homePage, insightsPage, insightsChild, servicesPage, quotePage, sitemap, media } from "./site.js";
 
@@ -55,6 +57,15 @@ async function route(request, env, ctx, url) {
   if (url.pathname.startsWith("/api/push/")) {
     try { return await push(request, env, ctx, url); }
     catch (e) { console.error("push failed", url.pathname, e && e.stack); return json({ error: "Something went wrong" }, 500); }
+  }
+  if ((url.pathname === "/api/hit" || url.pathname === "/api/enquiry") && request.method === "POST") {
+    try {
+      // waitUntil: these are often sent as the visitor leaves, so finish saving even if the browser has gone.
+      const saving = url.pathname === "/api/hit" ? hit(request, env, ctx, url) : enquiry(request, env, url);
+      ctx.waitUntil(saving.catch(() => {}));
+      return await saving;
+    }
+    catch (e) { console.error("tracking failed", url.pathname, e && e.stack); return json({ success: false }, 500); }
   }
   if (url.pathname === "/api/due-dates" && request.method === "GET") {
     try { return await dueDates(request, env); }

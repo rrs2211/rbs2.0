@@ -1,4 +1,4 @@
-/* RB Shah admin panel: blog posts, services and prices. Talks to /api/admin/* (worker/admin.js). */
+/* RB Shah admin panel: enquiries and visitors (track.js), blog posts, services and prices. Talks to /api/admin/* (worker/admin.js). */
 (function () {
   'use strict';
   var app = document.getElementById('app');
@@ -52,7 +52,11 @@
   function guard() { return !dirty || confirm('You have unsaved changes. Leave without saving?'); }
   function markDirty() { dirty = true; }
 
+  // Enquiries and Visitors live in track.js, which uses these helpers.
+  var track = window.RBS_TRACK({ app: app, h: h, toast: toast, api: api, fail: fail, today: today, fmtDate: fmtDate, markDirty: markDirty, guard: guard, clean: function () { dirty = false; } });
+
   // ---------- tabs ----------
+  function open(tab) { ({ enquiries: track.enquiries, visitors: track.visitors, blog: blogList, services: servicesTab, prices: pricesTab }[tab] || track.enquiries)(); }
   var tabs = document.querySelectorAll('[data-tab]');
   function show(tab) {
     if (!guard()) return;
@@ -61,7 +65,7 @@
     app.innerHTML = '';
     app.appendChild(h('p', { className: 'muted', text: 'Loading…' }));
     location.hash = tab;
-    ({ blog: blogList, services: servicesTab, prices: pricesTab }[tab] || blogList)();
+    open(tab);
   }
   tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-tab')); }); });
   document.getElementById('logout').addEventListener('click', function () {
@@ -433,8 +437,8 @@
   // ---------- start ----------
   api('GET', '/meta').then(function (j) {
     META = j;
-    var t = (location.hash || '#blog').slice(1);
+    var t = (location.hash || '#enquiries').slice(1);
     tabs.forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === t ? 'true' : 'false'); });
-    ({ services: servicesTab, prices: pricesTab }[t] || blogList)();
+    open(t);
   }, fail);
 })();
