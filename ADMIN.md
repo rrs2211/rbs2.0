@@ -29,3 +29,16 @@ Eight wrong passwords from one connection lock sign-in for 15 minutes.
 - `worker/site.js`: the home page, /insights, /services, /us-tax-quote and /sitemap.xml add the admin content.
   If nothing has been changed in the admin, they are served exactly as in the repository.
 - `admin/`: the panel itself (plain HTML, CSS and JavaScript), only served after sign-in.
+
+## RBGPT (the help chat)
+
+- The window and robot are `assets/chat.js`, `assets/chat.css` and `assets/rbgpt-robot.js` (built from `apps/rbgpt/robot.js`).
+- Answers to typed questions come from `worker/chat.js`: Cloudflare Workers AI, free up to 10,000 neurons a day (about 250
+  answers). The model may use only `assets/tools/rbgpt-answers.json` and the site's pages, and a reply with a figure that
+  is not in them is dropped. When the AI is off or the allowance is used up, the ready answers in that file are used.
+- To change a ready answer, edit `assets/tools/rbgpt-answers.json`. After adding or renaming pages, run
+  `npm install && npm run index` in `apps/rbgpt` and commit `worker/chat-index.json` (new pages are found by address until then).
+- Chats are saved in the `rbs-site` D1 database (`chat_log`) for 90 days. Each morning at 9 India time the previous day's
+  chats are emailed to taxation@rbshah.co.in, with hourly retries until noon. Days without chats send nothing.
+  It uses the same `RESEND_API_KEY` or `BREVO_API_KEY` as TaxTalk. Optional variables: `CHAT_EMAIL_TO`, `CHAT_EMAIL_FROM`, `CHAT_MODEL`.
+- Tests: `npm test` in `apps/rbgpt`.

@@ -6,6 +6,7 @@
 //   /services, /us-tax-quote, /sitemap.xml and /media/<image> (worker/site.js)
 //   /app/                  home screen of the One RB Shah app (app/index.html), with the same greeting as the home page
 //   /api/push/*            notifications for the One RB Shah app (worker/push.js)
+//   POST /api/chat/*       RBGPT's answers and saved chats (worker/chat.js); scheduled() emails them each morning
 //   GET /api/due-dates     the compliance calendar's dates for the iPhone app (worker/duedates.js)
 //   /rbs/                  TaskHub, served live from github.com/rrs2211/rbstasks (worker/taskhub.js)
 //   /assets/demos/*.mp4    demo videos with byte ranges, which Safari needs (worker/video.js)
@@ -21,6 +22,7 @@ import { json, hmac as sign, timingSafeEqual } from "./util.js";
 import { taskhub } from "./taskhub.js";
 import { taxtalk } from "./taxtalk.js";
 import { push } from "./push.js";
+import { chat, sendDigests } from "./chat.js";
 import { dueDates } from "./duedates.js";
 import { video } from "./video.js";
 import { homePage, insightsPage, insightsChild, servicesPage, quotePage, sitemap, media } from "./site.js";
@@ -42,6 +44,10 @@ export default {
     if (old) return Response.redirect(old, 301);
     return lostPage(request, url, await route(request, env, ctx, url));
   },
+  // Cron in wrangler.jsonc: 9 am India time, then hourly until noon in case a send failed.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sendDigests(env).catch((e) => console.error("chat email failed", e && e.message)));
+  },
 };
 
 async function route(request, env, ctx, url) {
@@ -56,6 +62,7 @@ async function route(request, env, ctx, url) {
     try { return await push(request, env, ctx, url); }
     catch (e) { console.error("push failed", url.pathname, e && e.stack); return json({ error: "Something went wrong" }, 500); }
   }
+  if (url.pathname.startsWith("/api/chat/")) return chat(request, env, ctx, url);
   if (url.pathname === "/api/due-dates" && request.method === "GET") {
     try { return await dueDates(request, env); }
     catch (e) { console.error("due dates failed", e && e.stack); return json({ error: "Something went wrong" }, 500); }
