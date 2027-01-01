@@ -1,0 +1,44 @@
+# The One RB Shah iPhone app. "xcodegen generate" makes the Xcode project from this file.
+name: OneRBShah
+options:
+  bundleIdPrefix: in.co.rbshah
+  deploymentTarget: { iOS: "16.0" }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  OneRBShah:
+    type: application
+    platform: iOS
+    sources: [OneRBShah]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: in.co.rbshah.app
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: OneRBShah/Info.plist
+      properties:
+        CFBundleDisplayName: One RB Shah
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: Navy }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSFaceIDUsageDescription: Unlocks TaskHub, if you turn on the staff lock.
+        NSCameraUsageDescription: Lets you photograph a document to attach it to a task.
+        NSPhotoLibraryAddUsageDescription: Saves a picture that you choose to keep.
+        UIAppFonts: [Caveat.ttf]
+        LSApplicationQueriesSchemes: [whatsapp]
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: OneRBShah }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: in.co.rbshah.app.uitests } }
+schemes:
+  OneRBShah:
+    build: { targets: { OneRBShah: all, UITests: [test] } }
+    test: { targets: [UITests] }

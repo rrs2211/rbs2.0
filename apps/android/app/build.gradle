@@ -1,0 +1,19 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "in.co.rbshah.app"
+    compileSdk 36
+    defaultConfig {
+        applicationId "in.co.rbshah.app" // permanent once published on Google Play
+        minSdk 24
+        targetSdk 36
+        versionCode 1 // add 1 for every upload to Google Play
+        versionName "1.0"
+    }
+    buildTypes { release { minifyEnabled true; shrinkResources true } }
+    dependenciesInfo { includeInApk = false }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0"
+}
