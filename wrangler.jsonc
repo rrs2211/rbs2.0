@@ -43,5 +43,9 @@
   // when a build deploys; without this a deploy removes any variable not listed here.
   "keep_vars": true,
   // Needed by `wrangler preview`, which Workers Builds runs for non-production branches.
-  "previews": {}
+  // Previews don't inherit the settings above. They get RBGPT's AI and a separate test database, never the live data.
+  "previews": {
+    "ai": { "binding": "AI" },
+    "d1_databases": [{ "binding": "SITE_DB", "database_name": "rbs-site-preview", "database_id": "dfb19289-4d69-4290-9fe6-5add149d18fe" }]
+  }
 }
